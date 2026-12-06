@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Early fusion (one model on all signals) vs late fusion (one model per signal, scores averaged or weighted by each signal's inner-CV quality). Signals: context, baseline-corrected emotion, gaze, behaviour.}
+\label{tab:fusion}
+\small
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{lllc}
+\toprule
+Task & Model & Fusion & Score \\
+\midrule
+T1 & Logistic regression & early & 39.7 $\pm$ 0.7 (\%) \\
+T1 & Logistic regression & late (average) & \textbf{41.7 $\pm$ 1.6} (\%) \\
+T1 & Logistic regression & late (weighted) & \textbf{41.7 $\pm$ 1.6} (\%) \\
+T1 & Neural network (MLP) & early & \textbf{40.3 $\pm$ 0.8} (\%) \\
+T1 & Neural network (MLP) & late (average) & 39.8 $\pm$ 1.8 (\%) \\
+T1 & Neural network (MLP) & late (weighted) & 39.9 $\pm$ 1.8 (\%) \\
+T2 & Logistic regression & early & \textbf{0.571 $\pm$ 0.019} (AUC) \\
+T2 & Logistic regression & late (average) & 0.549 $\pm$ 0.024 (AUC) \\
+T2 & Logistic regression & late (weighted) & 0.540 $\pm$ 0.022 (AUC) \\
+T2 & Neural network (MLP) & early & \textbf{0.589 $\pm$ 0.021} (AUC) \\
+T2 & Neural network (MLP) & late (average) & 0.567 $\pm$ 0.024 (AUC) \\
+T2 & Neural network (MLP) & late (weighted) & 0.553 $\pm$ 0.037 (AUC) \\
+T3 & Random forest & early & \textbf{59.7 $\pm$ 0.8} (\%) \\
+T3 & Random forest & late (average) & 52.4 $\pm$ 0.9 (\%) \\
+T3 & Random forest & late (weighted) & 53.0 $\pm$ 1.0 (\%) \\
+T3 & Logistic regression & early & \textbf{57.5 $\pm$ 0.3} (\%) \\
+T3 & Logistic regression & late (average) & 49.7 $\pm$ 0.7 (\%) \\
+T3 & Logistic regression & late (weighted) & 50.6 $\pm$ 0.7 (\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}

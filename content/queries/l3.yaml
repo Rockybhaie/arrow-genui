@@ -1,0 +1,178 @@
+id: l3
+type: calculation
+subject: Algorithms
+query: How do I work out the Big-O running time of a loop inside another loop?
+provenance:
+  generated_by: openai gpt-5-mini via hci/livetest.py (Arrow's live prompt)
+  generated_on: '2026-12-06'
+  cost_usd: 0.0078
+  reviewed_by: null
+  status: draft
+quiz:
+  question: If i runs from 1 to n and for each i the inner loop runs j from 1 to i, what is the Big‑O time complexity?
+  options:
+  - O(n)
+  - O(n log n)
+  - O(n²)
+  - O(n³)
+  answer: O(n²)
+looks:
+  text:
+  - type: heading
+    text: Working out Big‑O for a loop inside another loop
+  - type: paragraph
+    text: When you have one loop nested inside another, the running time usually multiplies. If the outer loop runs **n**
+      times and for each outer iteration the inner loop also runs **n** times, you do about **n × n = n²** basic steps, so
+      the complexity is **O(n²)**. Constants and lower‑order terms are dropped in Big‑O, so 2n² + 3n becomes O(n²).
+  - type: paragraph
+    text: If the inner loop's number of iterations depends on the outer loop index, sum the counts. For example, if i goes
+      from 1 to n and j goes from 1 to i, total steps = 1 + 2 + ... + n = n(n+1)/2, which simplifies to **O(n²)**. If inner
+      loop runs a constant number of times (say 10) per outer iteration, the overall cost is **O(n)** because 10n is linear.
+  - type: paragraph
+    text: 'If the two loops iterate over different variables (n and m), treat them separately: an outer loop of n and inner
+      of m gives **O(n·m)**. For nested logarithmic or other non‑linear bounds (e.g., inner loop halves the range each time),
+      compute the exact counts or use known sums (like geometric series) and then simplify to the dominant term.'
+  - type: paragraph
+    text: 'Also watch for early exits or body work that changes complexity (function calls, recursion). The general recipe:
+      count iterations precisely (or bound them), sum/multiply as needed, then keep the highest‑order term and drop constants
+      — that''s your Big‑O.'
+  visual:
+  - type: heading
+    text: Nested loops — find Big-O by counting iterations
+  - type: diagram
+    kind: flow
+    nodes:
+    - 'Outer loop: i from 1..n (runs n times)'
+    - 'Inner loop: j from 1..m (runs m times per outer iter)'
+    - Total iterations = n × m → O(n·m)
+  - type: paragraph
+    text: 'To get the Big-O of a loop inside another: count how many times the inner body executes as a function of input
+      size, and express that as the dominant term. If the outer loop runs f(n) times and for each outer iteration the inner
+      runs g(n) times, the total cost is f(n)·g(n).'
+  - type: bullets
+    items:
+    - 'Two independent loops: i = 1..n, j = 1..m → O(n·m).'
+    - 'Both depend on same n: i = 1..n, j = 1..n → O(n²).'
+    - 'Inner constant: i = 1..n, inner does O(1) work → O(n).'
+    - 'Triangular loops: j = i..n → ~n(n+1)/2 = O(n²) (constant 1/2 ignored).'
+  - type: callout
+    tone: tip
+    title: Quick checklist
+    text: 1) Count exact iteration formula; 2) simplify to dominant term and drop constants; 3) state worst-case (usually
+      what Big-O measures).
+  steps:
+  - type: heading
+    text: 'Step-by-step: finding Big‑O for a loop inside another loop'
+  - type: steps
+    items:
+    - title: Identify loop bounds
+      text: Write down how many times the outer loop runs (call it n or m) and how the inner loop’s number of iterations depends
+        on the outer index (constant, n, i, etc.).
+    - title: Multiply independent loops
+      text: If the inner loop always runs Θ(n) for each of the outer loop’s Θ(n) iterations, the total is Θ(n) × Θ(n) = Θ(n²).
+    - title: Sum dependent iterations
+      text: 'If the inner loop depends on the outer index (e.g., for i from 1..n do for j from 1..i), express total work as
+        a sum and evaluate it: Σ_{i=1..n} i = Θ(n²).'
+    - title: Use big‑O rules for nontrivial sums
+      text: 'Recognize common sums quickly: Σ1..n = Θ(n), Σi = Θ(n²), Σi² = Θ(n³). Use these to get the asymptotic result
+        without exact constants.'
+    - title: Watch for different bounds or nested sizes
+      text: If outer runs m and inner runs n independently, complexity is Θ(m·n). If inner runs O(1) it stays Θ(n) (outer
+        only).
+    - title: Consider early exits and amortization
+      text: A break/return can reduce actual work but worst‑case Big‑O still uses the maximum possible iterations; for amortized
+        analysis, reason over sequences of operations.
+  example:
+  - type: heading
+    text: 'Worked example: analyzing a loop inside another loop (nested loops)'
+  - type: paragraph
+    text: 'Goal: learn how to compute Big-O when one loop is inside another. The method: count the basic operation per iteration,
+      write the total as a sum over the outer loop, then simplify asymptotically.'
+  - type: steps
+    items:
+    - title: Count the work
+      text: Identify a simple unit-cost operation inside the inner loop (e.g., one addition or comparison). Multiply by how
+        many times the inner loop runs for each outer index.
+    - title: Write the total as a sum
+      text: Express total operations as a sum over the outer loop index (i).
+    - title: Simplify and take the highest-order term
+      text: Evaluate the sum (or bound it) and keep the dominant term for Big-O.
+  - type: example
+    title: 'Concrete worked example: triangular nested loop'
+    setup: "Code:\nfor i in 1..n:\n    for j in 1..i:\n        do constant work (1 unit)"
+    steps:
+    - 'Count per i: inner loop runs i times → contributes i units.'
+    - Total work = sum_{i=1}^{n} i = 1+2+...+n = n(n+1)/2.
+    - As n grows, n(n+1)/2 = (n^2 + n)/2 → dominant term is n^2.
+    result: 'Total operations = n(n+1)/2. Therefore the running time is Θ(n^2), so Big-O = O(n^2). For a concrete number:
+      if n=10, total operations = 10*11/2 = 55.'
+  - type: callout
+    tone: tip
+    title: Quick heuristics
+    text: '- Two full loops each 1..n → O(n^2).
+
+      - If inner loop runs a constant number of times independent of i → multiply: O(n).
+
+      - If inner loop runs f(i), set total = sum_{i} f(i) and simplify.'
+  summary:
+  - type: heading
+    text: 'Summary: Big‑O for a loop inside another loop'
+  - type: table
+    columns:
+    - Concept
+    - Big‑O
+    - Notes
+    rows:
+    - - Two nested loops, each runs n times
+      - O(n^2)
+      - 'Multiply costs: n × n; constants dropped'
+    - - Outer runs n, inner runs m
+      - O(n·m)
+      - If m is independent, keep both variables
+    - - Inner bound to outer (j from 1 to i)
+      - O(n^2)
+      - Sums to 1+2+...+n = n(n+1)/2 → drop 1/2 and lower order
+    - - Inner does O(1) work per iteration
+      - Multiply by O(1) → same class
+      - Constant work doesn’t change polynomial degree
+    - - Consecutive loops (one after another)
+      - O(n)+O(n) = O(n) → O(n)
+      - Add costs; keep the dominant term
+    - - Early breaks/returns
+      - Worst‑case analysis
+      - Big‑O uses the worst reasonable input unless specified
+    caption: Key patterns and how to combine loop costs.
+  - type: paragraph
+    text: 'Short method: express number of inner iterations as a function of outer index, sum that function over the outer
+      loop, simplify to leading term and drop constants/low‑order terms. If loops are independent multiply; if consecutive
+      add; if the inner depends on i compute the sum (e.g., triangular sum gives n^2).'
+  simple:
+  - type: heading
+    text: How to find Big-O for a loop inside another loop
+  - type: paragraph
+    text: Think step by step. Count how many times the inner work runs as the outer loop runs. Multiply the two counts when
+      they are independent. If one loop changes how long the other runs, add up the actual counts.
+  - type: bullets
+    items:
+    - If outer runs n times and inner runs m times every time -> O(n * m).
+    - If both run n times (nested same size) -> O(n * n) = O(n^2).
+    - If outer runs n times and inner does constant work (like 5 steps) -> O(n).
+  - type: example
+    title: Inner depends on outer (common case)
+    setup: Outer index i goes 1..n. Inner goes i..n.
+    steps:
+    - When i = 1, inner runs ~n times.
+    - When i = 2, inner runs ~n-1 times.
+    - '...'
+    - When i = n, inner runs ~1 time.
+    result: Total ≈ n + (n-1) + ... + 1 = n(n+1)/2, so Big-O is O(n^2).
+  - type: formula
+    expression: 1 + 2 + ... + n = n(n+1)/2
+    where:
+    - - n
+      - number of iterations
+  - type: callout
+    tone: analogy
+    title: Analogy
+    text: Nested loops are like rows and columns in a grid. If you count every cell, multiply rows × columns. If rows shrink
+      each time, you add fewer cells each row.

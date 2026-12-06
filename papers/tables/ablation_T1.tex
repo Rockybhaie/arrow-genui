@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Ablation of feature groups for T1 (Neural network (MLP)). Ctx: context; Emo: emotion as measured; Emo$_{\Delta}$: emotion relative to the participant's rest baseline; Beh: behaviour.}
+\label{tab:abl-t1}
+\small
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{ccccc|c}
+\toprule
+Ctx & Emo & Emo$_{\Delta}$ & Gaze & Beh & Top-1 (\%) \\
+\midrule
+\checkmark & $\times$ & $\times$ & $\times$ & $\times$ & 37.9 $\pm$ 2.3 \\
+\checkmark & \checkmark & $\times$ & $\times$ & $\times$ & 38.8 $\pm$ 2.7 \\
+\checkmark & $\times$ & \checkmark & $\times$ & $\times$ & 41.3 $\pm$ 1.9 \\
+\checkmark & $\times$ & $\times$ & \checkmark & $\times$ & 38.5 $\pm$ 3.0 \\
+\checkmark & $\times$ & $\times$ & $\times$ & \checkmark & 37.9 $\pm$ 1.4 \\
+\checkmark & $\times$ & \checkmark & \checkmark & $\times$ & 40.8 $\pm$ 2.1 \\
+\checkmark & $\times$ & \checkmark & $\times$ & \checkmark & 40.7 $\pm$ 1.6 \\
+\checkmark & $\times$ & \checkmark & \checkmark & \checkmark & 40.3 $\pm$ 0.8 \\
+\checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{42.6 $\pm$ 1.4} \\
+\bottomrule
+\end{tabular}}
+\end{table}

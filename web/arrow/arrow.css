@@ -1,0 +1,86 @@
+/* Live Arrow only (the chat layout itself is web/app/app.css). */
+
+html, body { height: 100%; overflow: hidden; }
+
+/* intro veil: the name blurs into focus, then the app fades in (as on the portfolio) */
+.veil { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: var(--metal), var(--bg); transition: opacity 1s ease; }
+.veil.hidden { opacity: 0; pointer-events: none; }
+.veil-name { font-family: var(--serif); font-size: clamp(28px, 4vw, 44px); color: var(--ink); animation: blur-in 1.3s ease forwards; }
+
+/* the living network behind the start screen */
+.ar-neural { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 1; transition: opacity .8s ease; }
+.ar-main.reading .ar-neural { opacity: 0; }
+
+/* top bar: what the camera sees (transparency) */
+.ar-sense {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; min-width: 0;
+  border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(8px); font-size: 12px; color: var(--muted); white-space: nowrap;
+}
+.ar-sense .icon { width: 14px; height: 14px; flex: none; }
+.ar-sense b { font-weight: 500; color: var(--ink-2); }
+.ar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; transition: background .4s, box-shadow .4s; }
+.ar-dot.calm { background: var(--good); box-shadow: 0 0 0 4px var(--good-soft); }
+.ar-dot.unsure { background: var(--warm); box-shadow: 0 0 0 4px var(--warm-soft); }
+.ar-dot.off { background: var(--faint); }
+
+/* suggestions on the start screen */
+.ar-suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px auto 0; max-width: 640px; }
+.ar-suggest button {
+  border: 1px solid var(--line-strong); background: var(--glass); backdrop-filter: blur(8px); color: var(--ink-2); border-radius: 999px;
+  padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 300; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: border-color .2s, transform .25s var(--ease), color .2s;
+}
+.ar-suggest button:hover { border-color: var(--faint); color: var(--ink); transform: translateY(-1px); }
+
+/* camera check card */
+.ar-calib {
+  margin: 26px auto 0; max-width: 460px; padding: 18px 20px; border-radius: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px;
+  align-items: center; text-align: left; background: var(--glass-strong); backdrop-filter: blur(14px); border: 1px solid var(--line); box-shadow: var(--shadow);
+  animation: fade-up .6s var(--ease) both;
+}
+.ar-calib p { margin: 0; font-size: 14px; color: var(--ink-2); font-weight: 300; }
+.ar-calib p b { display: block; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.ar-calib .row { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ar-calib .btn { height: 34px; font-size: 13.5px; padding: 0 14px; }
+.ar-ring { width: 46px; height: 46px; }
+.ar-ring circle { fill: none; stroke-width: 3; }
+.ar-ring .bg { stroke: var(--line-strong); }
+.ar-ring .fg { stroke: var(--ink); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .25s linear; }
+
+/* rewriting overlay on an answer while the next look is written */
+.ar-answer-wrap { position: relative; min-width: 0; }
+.ar-rewrite {
+  position: absolute; inset: -6px; z-index: 2; display: grid; place-items: start center; padding-top: 40px; border-radius: 18px;
+  background: var(--glass); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fade .25s ease-out;
+}
+.ar-rewrite span { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 13.5px; box-shadow: var(--shadow); }
+.ar-meta { margin-top: 18px; font-size: 11.5px; font-weight: 300; letter-spacing: .02em; color: var(--faint); }
+.ar-turn + .ar-user { margin-top: 36px; }
+.ar-turn.old .ar-toolbar { position: static; }
+.ar-turn.old .ar-tools { display: none; }
+
+/* picker: the policy's suggestion */
+.pt-look-opt .badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: var(--on-ink); vertical-align: 1px; }
+
+/* sidebar footer controls */
+.ar-ctrl { display: flex; gap: 6px; padding: 8px 6px 0; }
+.ar-ctrl button {
+  flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 999px;
+  border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; transition: color .2s, border-color .2s;
+  padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ar-ctrl button:hover { color: var(--ink); border-color: var(--faint); }
+.ar-ctrl .icon { width: 14px; height: 14px; }
+.ar-privacy { padding: 10px 10px 0; font-size: 11px; font-weight: 300; line-height: 1.5; color: var(--faint); }
+
+.ar-shade { display: none; }
+@media (max-width: 900px) {
+  .ar.side-open .ar-shade { display: block; position: fixed; inset: 0; z-index: 4; background: rgba(14, 15, 17, .3); }
+  .ar-sense span.txt { display: none; }
+}
+
+/* short screens: the start screen must fit above the composer */
+@media (max-height: 760px) {
+  .ar-hello .ar-wordmark { margin-bottom: 16px; }
+  .ar-calib, .ar-suggest { margin-top: 18px; }
+}

@@ -1,0 +1,86 @@
+id: q2
+type: concept
+subject: Web & networks
+query: What happens when I type a website address into my browser?
+provenance:
+  generated_by: Claude (Anthropic), model claude-opus-5-5, from the study plan in this repository
+  generated_on: "2026-11-25"
+  reviewed_by: null
+  status: draft
+
+quiz:
+  question: What does DNS do when you type a website address?
+  options: [Finds the IP address of the website's server, Stores your passwords, Makes your Wi-Fi faster, Draws the page on your screen]
+  answer: Finds the IP address of the website's server
+
+looks:
+  text:
+    - {type: heading, text: From a web address to a web page}
+    - {type: paragraph, text: "Computers on the internet find each other with numbers called **IP addresses** (for example 142.250.180.14), not with names like example.com. So the first thing your browser does is ask a **DNS server**, the internet's address book, which IP address belongs to that name."}
+    - {type: paragraph, text: "With the IP address, the browser **connects** to the website's server. With https, the two also agree on a secret key so that nobody in between can read what they send."}
+    - {type: paragraph, text: "The browser then sends a **request** (\"please send me this page\") and the server sends back a **response**: the page's HTML, plus a status code such as 200 (OK) or 404 (not found)."}
+    - {type: paragraph, text: "Finally the browser **renders** the page. It reads the HTML, fetches the images, styles (CSS) and scripts it mentions, and draws everything on your screen. All of this usually takes less than a second."}
+
+  visual:
+    - {type: heading, text: The journey of one web page}
+    - type: diagram
+      kind: flow
+      nodes: [You type the address, DNS finds the IP address, Browser connects to the server, Server sends the page, Browser draws it]
+    - type: chart
+      kind: bar
+      title: "Where the time goes (example page, milliseconds)"
+      categories: [DNS lookup, Connect, Request + response, Drawing the page]
+      values: [20, 40, 120, 200]
+      y_label: Milliseconds
+    - type: cards
+      items:
+        - {title: DNS, text: "The internet's address book: name → IP address"}
+        - {title: Server, text: "The computer that stores the website"}
+        - {title: HTTP(S), text: "The language for asking for and sending pages"}
+
+  steps:
+    - {type: heading, text: What happens in 5 steps}
+    - type: steps
+      items:
+        - {title: You type the address, text: "For example **example.com**, and press Enter."}
+        - {title: DNS lookup, text: "The browser asks a **DNS server** for the site's **IP address**, the number computers use to find each other."}
+        - {title: Connect, text: "The browser connects to the server at that IP address. With **https** the connection is encrypted."}
+        - {title: Request and response, text: "The browser asks for the page; the server replies with the **HTML** and a status code (200 = OK, 404 = not found)."}
+        - {title: Render, text: "The browser fetches the images, CSS and scripts and **draws** the page."}
+
+  example:
+    - {type: heading, text: "Example: opening www.example.com"}
+    - type: example
+      title: "What your browser does, in order"
+      steps:
+        - "DNS: \"Where is www.example.com?\" → an IP address, for example **93.184.215.14**."
+        - "Connect: the browser opens a secure connection to 93.184.215.14."
+        - "Request: \"GET / please\" → Response: **200 OK** + the HTML page."
+        - "The HTML mentions a logo and a style sheet, so the browser asks for those too."
+        - "The browser puts it all together and shows the page."
+      result: "Total time: about **0.4 seconds**, and most of it is spent sending the page and drawing it."
+    - {type: callout, tone: note, title: "And a 404?", text: "If you mistype the page name, DNS still finds the server, but the server answers **404 Not Found**."}
+
+  summary:
+    - {type: heading, text: Loading a web page at a glance}
+    - type: table
+      columns: [Step, Who does it, What happens]
+      rows:
+        - [DNS lookup, Browser + DNS server, The website's name is turned into an IP address]
+        - [Connect, Browser + web server, "A (secure, with https) connection is opened"]
+        - [Request, Browser, Asks for the page]
+        - [Response, Web server, "Sends the HTML and a status code (200, 404, ...)"]
+        - [Render, Browser, "Fetches images, CSS and scripts and draws the page"]
+    - {type: callout, tone: tip, title: In one sentence, text: "Name → IP address → connect → ask for the page → draw it."}
+
+  simple:
+    - {type: heading, text: "Like ordering food from a restaurant"}
+    - {type: callout, tone: analogy, title: The phone book and the restaurant, text: "You know the restaurant's name but not its number, so you look it up in a phone book. Then you call, place your order, the food is delivered, and you put it on the table."}
+    - type: cards
+      items:
+        - {title: Looking up the number, text: "= DNS finding the IP address"}
+        - {title: Calling the restaurant, text: "= connecting to the server"}
+        - {title: Placing your order, text: "= the browser's request"}
+        - {title: The delivery, text: "= the server's response"}
+        - {title: Setting the table, text: "= the browser drawing the page"}
+    - {type: paragraph, text: "Your browser does all of this for you, usually in less than a second."}

@@ -1,0 +1,111 @@
+# Emotion-adaptive Generative UI study: everything a session needs except the sensors (devices.yaml)
+# and the answer content (content/queries/*.yaml). All durations are in seconds.
+
+study_title: AI Assistant Study           # shown to participants (deliberately neutral)
+
+app:                                       # decorative: the chat-assistant app the answers appear in
+  name: Arrow
+  model: Arrow 2                           # shown in the model picker in the header
+  user_name: Alex Morgan
+  plan: Student plan
+  recent_chats:                            # sidebar history (never the study queries themselves)
+    - Outline for my history essay
+    - Python list vs tuple
+    - Summarise my lecture notes
+    - Weekend trip budget
+    - Fix my CSS grid layout
+    - Email to my professor
+
+# The five queries in their canonical order (content/queries/<id>.yaml). The order a participant
+# meets them in is counterbalanced (hci/counterbalance.py).
+queries: [q1, q2, q3, q4, q5]
+
+# The six looks every answer exists in. `label` / `hint` are what the participant sees in the
+# "Show this differently" picker. Starting looks are rotated across participants and queries.
+looks:
+  text:    {label: Paragraphs,     hint: A written explanation,             icon: book}
+  visual:  {label: Visual,         hint: Charts and diagrams,               icon: chart}
+  steps:   {label: Step by step,   hint: Numbered steps,                    icon: list}
+  example: {label: Worked example, hint: Learn from a concrete example,     icon: pencil}
+  summary: {label: Summary,        hint: Key points in a short table,       icon: table}
+  simple:  {label: Simple,         hint: Plain words and an everyday comparison, icon: sparkles}
+
+timings:
+  baseline: 15            # calm face baseline before the first query
+  read_min: 25            # "Done" unlocks this long after the answer first appears
+  generating: 1.4         # "Generating answer..." pause after Ask
+  first_tip: 9            # on-screen tip explaining the buttons (first query only)
+
+# When the answer switches by itself. A sample is "negative" when a face is visible and either its
+# valence is below `valence_below` or the summed probability of `negative_classes` is above
+# `negative_prob_above`. A switch fires when at least `min_fraction` of the samples in the last
+# `window` seconds are negative (and the window is at least 80 % covered by face samples).
+adaptation:
+  window: 4
+  min_fraction: 0.75
+  valence_below: -0.15
+  negative_prob_above: 0.5
+  negative_classes: [anger, contempt, disgust, fear, sad]
+  cooldown: 15            # no auto-switch within this long of the previous switch (auto or manual)
+  max_auto_per_query: 2
+  policy: random_unseen   # next look = random among looks not yet seen in this query (unbiased data)
+  # Live Arrow only (not the original study): after the 10 s camera check, "negative" means a change from the
+  # student's own calm face instead of the absolute thresholds above (the emotion model reads many calm faces
+  # as negative). relative: false switches back to the study rule.
+  # Tuned with `python run.py tune-trigger` (results/trigger.csv): fires in 4.9 % of known-calm 4 s windows
+  # (absolute rule: 42 %) and 16 % of reading windows (absolute: 56 %).
+  relative: true
+  relative_valence_below: -0.30
+  relative_negative_above: 0.15
+  # Live only: count only face samples from after the current look appeared, so the earliest switch is one window
+  # (4 s) after the answer is shown. Found by `python run.py system-eval` (replay): without it, 25 % of live first
+  # switches fire at the first poll, reacting to the wait for the answer rather than to the answer.
+  window_after_look: true
+  prompt: 8               # the "Keep / Go back" prompt waits this long; no answer counts as "kept"
+  poll_ms: 500            # how often the browser asks the server whether to switch
+
+# Webcam gaze calibration (only when config/devices.yaml has an eye tracker). Fractions of the window.
+calibration:
+  points: [[0.5, 0.5], [0.1, 0.1], [0.5, 0.1], [0.9, 0.1], [0.1, 0.5], [0.9, 0.5], [0.1, 0.9],
+           [0.5, 0.9], [0.9, 0.9]]
+  validation_points: [[0.5, 0.5], [0.2, 0.2], [0.8, 0.8]]
+  max_attempts: 2
+  max_error: 0.15         # mean validation error as a fraction of the screen diagonal
+
+# The live Generative-UI agent (`python run.py agent`, docs/inference.md). It reuses `adaptation` above for WHEN to
+# change look; the trained model (`python run.py train`) decides WHICH look.
+agent:
+  port: 8770
+  policy: auto            # auto = trained model if `model` exists, else the rule above | rule | model
+  model: models/genui_policy.joblib
+  margin: 0.05            # switch only if the best unseen look beats staying by this much (predicted P(helped))
+  explore: 0.1            # share of switches that take a random unseen look anyway (keeps live data unbiased)
+  allow_origins: []       # extra sites allowed to use the agent, e.g. ["https://portal.myuni.edu"]; localhost always is
+  generator:              # writes the looks for new questions (data-genui-question)
+    provider: gemini      # gemini (key: GEMINI_API_KEY in .env) | anthropic (model claude-opus-5-5, ANTHROPIC_API_KEY)
+    model: gemini-4-hydrogen
+    effort: medium        # anthropic only
+
+fast_divisor: 6          # --fast divides every timing above by this (dry runs only)
+
+server:
+  host: 127.0.0.1
+  port: 8765
+
+browser: edge             # edge | chrome
+
+# Live Arrow (python run.py arrow): any question, answered one look at a time by an LLM.
+llm:
+  order: [openai, gemini, offline]     # first that works; offline = the frozen study answers (no key needed)
+  openai: {model: gpt-5-mini, max_tokens: 6000, reasoning_effort: low, price_in: 0.25, price_out: 2.0}
+  gemini: {model: gemini-flash-lite-latest, max_tokens: 6000, price_in: 0.10, price_out: 0.40}   # fast backup
+  budget_usd: 2.0                      # stop calling paid APIs after this much (tracked in data/_live/llm_usage.json)
+  timeout_s: 90
+
+arrow:
+  calibrate_s: 10                      # the camera check that learns the student's calm face
+
+# Live comparative test (python run.py session --participant P101 --livetest): 4 new questions, written once by
+# python run.py livetest-prepare; 2 adaptive + 2 static per person, counterbalanced (hci/livetest.py).
+livetest:
+  queries: [l1, l2, l3, l4]

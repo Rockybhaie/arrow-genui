@@ -1,0 +1,175 @@
+id: l1
+type: concept
+subject: Programming
+query: What is recursion, and how does a recursive function know when to stop?
+provenance:
+  generated_by: openai gpt-5-mini via hci/livetest.py (Arrow's live prompt)
+  generated_on: '2026-12-06'
+  cost_usd: 0.0069
+  reviewed_by: null
+  status: draft
+quiz:
+  question: Which statement best explains how a recursive function knows when to stop?
+  options:
+  - It checks a base case and returns a direct result without calling itself further.
+  - It stops only when the program runs out of memory or causes a stack overflow.
+  - It always stops after a fixed number of calls set by the language runtime.
+  - It stops when you replace recursion with an iterative loop.
+  answer: It checks a base case and returns a direct result without calling itself further.
+looks:
+  text:
+  - type: heading
+    text: Recursion — what it is and how it stops
+  - type: paragraph
+    text: '**Recursion** is a technique where a function solves a problem by calling a smaller version of itself. Each call
+      works on a reduced portion of the original problem, moving step-by-step toward a simple case that can be solved directly.
+      This lets you express solutions naturally for tasks that are naturally self-similar, like traversing trees or computing
+      factorials.'
+  - type: paragraph
+    text: 'A recursive function has two parts: the **recursive case** (where it calls itself on a simpler input) and the **base
+      case** (a condition that can be answered without further recursion). The function checks the base case first; if the
+      base case is true it returns a direct result, and if not it performs work and calls itself with a smaller input. The
+      base case is how the function knows to stop.'
+  - type: paragraph
+    text: If you forget a correct base case or never make the input smaller, recursion keeps calling itself and leads to **infinite
+      recursion**, which typically causes a **stack overflow** at runtime. Good recursive designs ensure each call progresses
+      toward the base case (e.g., decrementing a number, moving to a leaf in a tree).
+  - type: paragraph
+    text: There are variations like **tail recursion** (where the recursive call is the function’s final action), which some
+      languages can optimize to avoid growing the call stack. When writing recursion, explicitly identify the base case(s)
+      and show how each recursive step reduces the problem size — that’s the practical rule for making it stop correctly.
+  visual:
+  - type: heading
+    text: 'Recursion: how it works and how it stops'
+  - type: diagram
+    kind: flow
+    nodes:
+    - Start (initial call)
+    - Check base case?
+    - If yes → return value (stop)
+    - If no → make smaller/simpler recursive call(s)
+    - Receive result from recursive call(s)
+    - Combine/compute and return
+    - End
+  - type: paragraph
+    text: Recursion is when a function calls itself to solve a problem by breaking it into smaller subproblems. Each invocation
+      should make progress toward a simplest instance — the **base case** — which the function can answer directly without
+      further recursion. The base case is what tells the function to stop calling itself.
+  - type: bullets
+    items:
+    - 'Base case: a condition that returns immediately (e.g., n == 0 for factorial).'
+    - 'Recursive case: the function calls itself with a smaller/simpler argument (e.g., n-1).'
+    - 'Call stack: each call waits for the result of its recursive call; when the base case returns, calls unwind and combine
+      results.'
+  - type: callout
+    tone: tip
+    title: Common mistakes
+    text: Missing or incorrect base case causes infinite recursion (stack overflow). Ensure each recursive step moves closer
+      to the base case, and watch out for multiple recursive calls (e.g., naive Fibonacci) which can blow up time complexity.
+  steps:
+  - type: heading
+    text: 'Recursion: how it works and when it stops'
+  - type: steps
+    items:
+    - title: What recursion is
+      text: Recursion is when a function solves a problem by calling itself on smaller or simpler inputs, breaking the original
+        problem into subproblems of the same kind.
+    - title: 'Two essential parts: recursive case and base case'
+      text: Every recursive function has a recursive case (where it calls itself on a reduced input) and a base case (a simple
+        input that the function handles directly without calling itself).
+    - title: How the function progresses
+      text: Each recursive call must move the input closer to the base case (for example, decreasing a counter or simplifying
+        a data structure) so the chain of calls makes progress instead of looping forever.
+    - title: 'How it knows to stop: the base case'
+      text: The function stops when a call reaches the base case; that call returns a concrete value and the pending calls
+        unwind, combining results until the original call returns.
+    - title: Guard against wrong or missing base cases
+      text: If the base case is missing or the input doesn't get closer to it, recursion never terminates (leading to infinite
+        recursion or a stack overflow); always prove that each recursive step reduces the problem.
+    - title: Quick example (mental model)
+      text: 'Factorial: fact(n) returns 1 if n == 0 (base case); otherwise it returns n * fact(n-1), so each call decreases
+        n and eventually hits 0, stopping the recursion.'
+  example:
+  - type: heading
+    text: 'Recursion: what it is and how it stops'
+  - type: paragraph
+    text: 'Recursion is when a function calls itself to solve a smaller piece of the same problem. Two parts make a correct
+      recursive function: the **base case** (stops recursion) and the **recursive case** (reduces the problem). The function
+      stops when a call reaches the base case; each returning call unwinds the chain until the original call finishes.'
+  - type: bullets
+    items:
+    - 'Base case: a condition that returns a direct answer without further self-calls (e.g., n == 0).'
+    - 'Recursive case: calls the same function with a smaller/simpler argument (e.g., n - 1).'
+    - 'Well-founded decrease: each recursive step must get closer to the base case to avoid infinite recursion.'
+    - 'Execution: calls build a stack; returns happen as base case results propagate back up.'
+  - type: example
+    title: 'Worked example: factorial(5)'
+    setup: 'Define factorial(n): if n==0 return 1 (base case); else return n * factorial(n-1). Compute factorial(5).'
+    steps:
+    - factorial(5) -> needs 5 * factorial(4)
+    - factorial(4) -> needs 4 * factorial(3)
+    - factorial(3) -> needs 3 * factorial(2)
+    - factorial(2) -> needs 2 * factorial(1)
+    - factorial(1) -> needs 1 * factorial(0)
+    - factorial(0) -> base case reached, return 1
+    - 'Return: factorial(1)=1*1=1'
+    - 'Return: factorial(2)=2*1=2'
+    - 'Return: factorial(3)=3*2=6'
+    - 'Return: factorial(4)=4*6=24'
+    - 'Return: factorial(5)=5*24=120'
+    result: factorial(5) = 120
+  - type: callout
+    tone: tip
+    title: Tip
+    text: Always identify a clear base case and ensure each recursive call moves toward it. For complex recursion, consider
+      proof by induction or track a variant that strictly decreases.
+  summary:
+  - type: heading
+    text: Summary — What recursion is and how it stops
+  - type: table
+    columns:
+    - Concept
+    - How it works
+    - How it knows to stop
+    rows:
+    - - Recursion (definition)
+      - A function that calls itself to solve a smaller piece of the same problem.
+      - Design includes a condition that prevents further self-calls.
+    - - Recursive case
+      - The part that breaks the problem into one or more smaller subproblems and calls the function again.
+      - Only executed when the problem size is still above the stopping condition.
+    - - Base case
+      - A simple, directly solvable instance (e.g., n=0 or n=1) returned without further calls.
+      - When reached, the function returns a value and unwinds the call stack.
+    - - Termination safety
+      - Ensure each recursive call makes progress toward the base case (e.g., decrement n).
+      - If progress fails, recursion can cause infinite calls or stack overflow.
+    caption: 'Key points: design a clear base case and ensure progress toward it.'
+  - type: paragraph
+    text: 'Example (mental): factorial(n) has base case n≤1 → return 1; otherwise return n * factorial(n-1). The base case
+      stops further calls; each call reduces n, so the recursion terminates.'
+  simple:
+  - type: heading
+    text: What is recursion, in simple words?
+  - type: paragraph
+    text: Recursion is when a function solves a problem by calling itself on a smaller piece of the same problem. Think of
+      it like splitting a task into the same task but easier each time. The function repeats until the pieces are tiny enough
+      to solve directly.
+  - type: bullets
+    items:
+    - 'Two parts matter: the recursive step (calls itself on a smaller input) and the base case (a simple situation that the
+      function can handle without calling itself).'
+    - The base case is the rule that tells the function to stop calling itself. Without it, the calls go on forever and crash
+      the program (or the computer runs out of memory).
+    - Each recursive call works on a smaller or simpler input so you move toward the base case.
+  - type: steps
+    items:
+    - title: Example idea
+      text: 'To find factorial n! (the product of numbers 1..n): if n is 1 (base case), return 1. Otherwise return n × factorial(n−1).'
+    - title: How it stops
+      text: Each call reduces n by 1. Eventually n becomes 1, so the base case runs and the chain of calls finishes.
+  - type: callout
+    tone: analogy
+    title: 'Analogy: Russian nesting dolls'
+    text: Recursion is like opening nested dolls. Each time you open one, you get a smaller one. The smallest doll is the
+      base case. When you reach it, you stop opening and put the dolls back together.

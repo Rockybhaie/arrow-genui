@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-theme="silver">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arrow</title>
+  <script>
+    // theme before first paint (no flash): saved choice, else silver
+    try { const t = localStorage.getItem('arrow-theme'); if (t === 'graphite' || t === 'silver') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/app/app.css">
+  <link rel="stylesheet" href="/genui/genui.css">
+  <link rel="stylesheet" href="/arrow/arrow.css">
+</head>
+<body>
+  <div id="root"></div>
+  <div class="veil" id="veil"><span class="veil-name">Arrow</span></div>
+  <script type="module" src="/arrow/arrow.js"></script>
+</body>
+</html>

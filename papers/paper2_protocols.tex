@@ -1,0 +1,393 @@
+\documentclass[conference]{IEEEtran}
+\input{preamble}
+
+\begin{document}
+
+\title{When Should an AI Answer Change Its Form?\\Protocols and Policies for Emotion-Adaptive Generative Answers}
+
+\author{\IEEEauthorblockN{Arhum Ali Kaleem (29288), Fahad Shah Khan (29255), Muhammad Ahzam (28100)\\
+Talha Mudassar (29195), Muhammad Fahad (29264), Abdullah Irfan (29266)\\
+Arham Jamshaid (29235), Lamaan Ali Bukhsh (29233), Muhammad Sameem (29209)}
+\IEEEauthorblockA{Human--Computer Interaction course project\\
+Institute of Business Administration (IBA), Karachi, Pakistan\\
+Contact: \DataContact{}}}
+
+\maketitle
+
+\begin{abstract}
+An assistant that reshapes its answer when a student looks confused must decide \emph{when} to act, \emph{what} to
+show instead, \emph{how} to generate it, and \emph{what it may keep} about the student. We specify these decisions as
+explicit, testable protocols and policies for \emph{Arrow}, an emotion-adaptive chat assistant that presents each
+answer in one of six looks. We describe (i) the study and live interaction protocols as a state machine with
+cooldowns, caps and a reversible \emph{Keep / Go back} step; (ii) adaptation policies for triggering and look
+choice, from a random collection policy to a learned look scorer; (iii) a generation policy that asks a language
+model for one look at a time, injects the reason for the change into the prompt, validates every block and falls back
+across providers within a fixed budget; and (iv) data and ethics policies under which the webcam yields numbers only.
+Replaying triggers on \NParticipants{} recorded sessions shows that the absolute expression thresholds used during
+collection fire in \TrigAbsCalm{} of known-calm moments; a trigger relative to each student's own calm face cuts this
+to \TrigRelCalm{} while firing in \TrigRelRead{} instead of \TrigAbsRead{} of reading time. Replaying every recorded
+answer through the complete live policy shows \SysLivePerAnswer{} instead of \SysStudyPerAnswer{} automatic changes
+per answer, and exposed a timing flaw (switches within 1\,s of the answer appearing) that a window counted from the
+moment the look appears removes. We release the policies as configuration with the code.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Adaptive user interfaces, mixed-initiative interaction, affective computing, generative UI, large language models,
+privacy, research protocol.
+\end{IEEEkeywords}
+
+% =================================================================================================================
+\section{Introduction}
+Adaptive interfaces have a long record of helping only when they are predictable and easy to override
+\cite{horvitz1999principles,findlater2004comparison}. Affect-aware tutors respond to frustration and confusion
+\cite{dmello2012autotutor}, but they act within a fixed curriculum. A generative assistant can rewrite any answer in
+any form \cite{leviathan2025generative}, which raises the stakes of each adaptive decision: a badly timed rewrite
+interrupts reading, a wrong form wastes time, and a webcam that watches students raises privacy concerns.
+
+Most systems leave these decisions implicit in code. We argue they should be written down as \emph{protocols}
+(the sequence of states and what the user can do in each) and \emph{policies} (the rules that choose actions and
+govern data), so that they can be reviewed, tuned on data and compared. This paper does that for Arrow, using the
+Arrow-56 dataset (\NParticipants{} students, \NAdaptations{} look changes) described in the companion dataset paper.
+
+\noindent Our contributions are:
+\begin{itemize}
+  \item \textbf{Protocols}: the collection protocol and the live protocol of an emotion-adaptive generative
+        assistant, specified as a state machine with explicit timing, caps and a reversible verdict step.
+  \item \textbf{Adaptation policies}: a trigger relative to each student's calm face, tuned and evaluated by
+        replaying \NParticipants{} recorded sessions, and a look-choice policy that moves from random exploration
+        (for unbiased data) to a learned scorer.
+  \item \textbf{A generation policy} for LLM-written looks: one look at a time, the reason for the change in the
+        prompt, schema validation with one repair attempt, caching, prefetching, provider fallback and a hard budget.
+  \item \textbf{Data and ethics policies} for webcam sensing in learning tools, and the design changes our
+        participants' feedback motivates.
+\end{itemize}
+
+\noindent All protocols and policies are released as configuration with the code at
+\url{https://github.com/Rockybhaie/arrow-genui}.
+
+% =================================================================================================================
+\section{Related Work}
+\subsection{Mixed-initiative and adaptive interfaces}
+Horvitz's principles \cite{horvitz1999principles} ask an automatic agent to weigh the cost of acting against
+uncertainty, to allow efficient correction and to avoid acting at bad times. Findlater and McGrenere
+\cite{findlater2004comparison} found adaptive menus helpful only when the adaptation was predictable, and SUPPLE
+\cite{gajos2010supple} treats interface generation as optimisation over a user model. Our \emph{Keep / Go back} step
+and cooldowns implement these principles; our relative trigger addresses uncertainty in the sensing.
+
+\subsection{Affect-aware learning systems}
+Affective tutors detect frustration or boredom and change strategy \cite{dmello2012autotutor}; engagement and
+emotion can be read from faces in labs and classrooms \cite{whitehill2014faces,bosch2016detecting}. Facial
+expressions are, however, ambiguous and person-dependent \cite{barrett2019emotional}, which motivates per-person
+baselines.
+
+\subsection{Generating interface and content with LLMs}
+Generative UI produces the presentation itself from a prompt \cite{leviathan2025generative}. LLMs are also used as
+evaluators \cite{zheng2023judging}; we use one as a baseline policy in the companion results paper. To keep generated
+looks safe to render we restrict the model to a small block schema that a deterministic renderer draws.
+
+% =================================================================================================================
+\section{Protocols}
+\subsection{Collection protocol}
+Each session followed consent, demographics, gaze calibration, a 15\,s rest that records the calm face, five
+questions and a debrief (details in the dataset paper). For each question the answer appeared in a counterbalanced
+starting look; while it was on screen the browser asked the server every 500\,ms whether to switch.
+
+\subsection{The adaptation state machine}
+Fig.~\ref{fig:fsm} shows the protocol for one answer, shared by the study and the live system. In \emph{Reading}
+the trigger is evaluated on a sliding 4\,s window; in the live protocol the window only counts samples recorded
+after the current look appeared, so the face is judged on the answer, not on the wait for it. When it fires and the caps allow, the answer switches and enters
+\emph{Verdict}: a prompt offers \emph{Keep this view} or \emph{Go back} for 8\,s (silence counts as keep). Any change,
+automatic or manual, starts a 15\,s \emph{Cooldown}; at most two automatic changes are allowed per answer. A manual
+\emph{Show this differently} is always available and is never blocked by the caps.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm, every node/.style={font=\scriptsize}]
+  \node[state, fill=cblue!8, draw=cblue] (read) {Reading};
+  \node[state, fill=corange!10, draw=corange, right=of read] (sw) {Switch\\look};
+  \node[state, fill=cviolet!8, draw=cviolet, below=of sw] (ver) {Verdict\\(8\,s)};
+  \node[state, fill=cgreyl, below=of read] (cool) {Cooldown\\(15\,s)};
+  \node[state, fill=cgreyl, left=8mm of read] (cal) {Calm-face\\check};
+  \draw[flow] (cal) -- node[lab, above]{baseline} (read);
+  \draw[flow] (read) -- node[lab, above, align=center]{negative $\geq$75\%\\of 4\,s} (sw);
+  \draw[flow] (sw) -- node[lab, right]{show prompt} (ver);
+  \draw[flow] (ver) -- node[lab, below, align=center]{Keep / silence\\Go back = restore} (cool);
+  \draw[flow] (cool) -- node[lab, left]{timer} (read);
+  \draw[flow] (read.north) .. controls +(0,6mm) and +(-4mm,6mm) .. node[lab, above]{manual pick} (sw.north west);
+  \node[lab, below=1mm of cool, text width=40mm, align=center] {at most 2 automatic switches per answer};
+\end{tikzpicture}
+\caption{Adaptation protocol for one answer. The calm-face check (10\,s live; the 15\,s rest in the study) sets
+the baseline for the relative trigger.}
+\label{fig:fsm}
+\end{figure}
+
+\subsection{Live protocol}
+The live system (Fig.~\ref{fig:live}) accepts any question. A 10\,s camera check records the student's calm face.
+For a new question the first look is the learned scorer's prior choice (the look most often preferred) and is
+written by the LLM; the next most likely look is prefetched in the background. The page reports reading
+behaviour (dwell time, scroll, click and mouse rates) with each poll. When the trigger fires, the policy ranks the
+unseen looks, the LLM writes the chosen one with the reason injected, and the verdict step follows.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 7mm]
+  \node[sensor] (cam) {Webcam\\(10\,Hz)};
+  \node[box, right=of cam] (emo) {Emotion model\\8 classes, V/A};
+  \node[box, right=of emo] (win) {4\,s window\\vs.\ calm face};
+  \node[model, right=of win] (trig) {Trigger\\policy};
+  \node[model, right=of trig] (pol) {Look-choice\\policy (scorer)};
+  \node[model, right=of pol] (llm) {Generation policy\\LLM: one look};
+  \node[ui, below=of llm] (ren) {Renderer\\(validated blocks)};
+  \node[ui, left=of ren] (stu) {Student:\\Keep / Go back};
+  \node[data, left=of stu] (log) {Decision log\\(numbers only)};
+  \node[ui, below=of emo] (beh) {Page: dwell, scroll,\\clicks, mouse};
+  \draw[flow] (cam) -- (emo); \draw[flow] (emo) -- (win); \draw[flow] (win) -- (trig);
+  \draw[flow] (trig) -- node[lab, above]{fire} (pol); \draw[flow] (pol) -- node[lab, above]{look + reason} (llm);
+  \draw[flow] (llm) -- (ren); \draw[flow] (ren) -- (stu); \draw[flow] (stu) -- (log);
+  \draw[flow] (beh) -| (pol);
+  \draw[flow, dashed] (log.west) -| node[lab, below, pos=0.25]{retraining} ([xshift=-3mm]beh.south);
+\end{tikzpicture}
+\caption{Live loop. Only the question text and a short reason (e.g.\ ``the student looked unsettled while reading the
+paragraphs'') reach the LLM; no sensor values or images leave the laptop except to the local server.}
+\label{fig:live}
+\end{figure*}
+
+% =================================================================================================================
+\section{Adaptation Policies}
+Table~\ref{tab:params} lists every parameter of the protocol with its value and rationale.
+
+\begin{table}[t]
+\centering
+\caption{Adaptation parameters (\texttt{config/genui.yaml}).}
+\label{tab:params}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llp{4.4cm}}
+\toprule
+Parameter & Value & Why \\
+\midrule
+Window & 4\,s & long enough to ignore a passing frown, short enough to help while still reading \\
+Negative share & $\geq$75\% & sustained, not momentary, expression \\
+Face coverage & $\geq$80\% & no decision when the face is lost (looking away, lighting) \\
+Absolute rule (study) & $V<-0.15$ or $p_{neg}>0.5$ & simple, model-agnostic; used for collection \\
+Relative rule (live) & $\Delta V<-\TrigRelV$ or $\Delta p_{neg}>\TrigRelP$ & tuned on Arrow-56 (Sec.~\ref{sec:tune}) \
+Window start (live) & after the look appears & the face must react to the answer (Sec.~\ref{sec:replay}) \\
+Cooldown & 15\,s & time to read the new look before judging it \\
+Cap & 2 automatic / answer & avoid oscillation; manual changes unlimited \\
+Verdict prompt & 8\,s, silence = keep & cheap correction without forcing an answer \\
+Poll interval & 500\,ms & responsive, low load \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Trigger policy: relative to the student's calm face}\label{sec:tune}
+The dataset paper shows that the emotion model reads resting faces as negative (mean resting valence
+\RestValence{}). We therefore compare the absolute rule with a relative one: a sample is negative if valence fell by
+more than $\delta_V$ or the negative-class probability rose by more than $\delta_p$ relative to the mean of the
+student's calm-face check. We replay both rules on the 10\,Hz timeline of all \NParticipants{} participants, using the
+first 8\,s of the rest step as the camera check and the rest of it as held-out calm time, with the live settings
+(4\,s window, 75\%, 80\% face, evaluated every 0.5\,s). We report three rates: false alarms in calm windows;
+interruptions in reading windows away from any look change; and hits in the window just before the \NManual{}
+moments when students asked for another look themselves. A $6\times8$ grid over $\delta_V$ and $\delta_p$ is searched
+for the largest hit rate minus interruption rate with at most 5\% false alarms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{p2_trigger.pdf}
+\caption{Replaying the trigger on \NParticipants{} sessions: the share of 4\,s windows in which each rule fires.}
+\label{fig:trigger}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{p2_trigger_grid.pdf}
+\caption{False alarms vs.\ hits for every relative threshold pair; the chosen rule respects the 5\% cap.}
+\label{fig:grid}
+\end{figure}
+
+The absolute rule fires in \TrigAbsCalm{} of calm windows and \TrigAbsRead{} of reading windows
+(Fig.~\ref{fig:trigger}): it is nearly always on. The chosen relative rule ($\delta_V=-\TrigRelV$,
+$\delta_p=\TrigRelP$) fires in \TrigRelCalm{} of calm windows and \TrigRelRead{} of reading windows. Its hit rate
+before manual requests (\TrigRelHit{}) is lower than the absolute rule's (\TrigAbsHit{}), but relative to how often
+each rule fires anyway it is more selective; across the grid no setting separates manual requests from ordinary
+reading well (Fig.~\ref{fig:grid}). Facial expression is thus a weak cue for \emph{when} to adapt, and the relative
+rule is the safer choice: it interrupts calm students far less.
+
+\subsection{Look-choice policy}
+\textbf{Collection: random unseen.} During data collection the next look was drawn uniformly from the looks not yet
+seen for that answer. This sacrifices short-term quality for unbiased data: every look is tried in every context, so
+a learned policy can be evaluated on the logs. \textbf{Live: learned scorer.} The live policy scores each unseen look
+with a model trained on Arrow-56 to predict which look the student will name most helpful, from the question type,
+the current look, the position in the session, emotion (raw and relative to the calm face) and reading behaviour
+(Table~\ref{tab:policies}). Training and live use share one feature function, so they cannot drift apart. The
+companion results paper compares candidate models; at decision time no model reliably beats choosing the most
+popular look, so the scorer is used as a ranking for the \emph{Show this differently} picker (marked
+\emph{Suggested}) and for the automatic choice, while every decision and verdict is logged for retraining.
+
+\begin{table}[t]
+\centering
+\caption{Policies for \emph{which} look to show.}
+\label{tab:policies}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+ & Random unseen (collection) & Learned scorer (live) \\
+\midrule
+Input & looks already seen & context, emotion, emotion vs.\ calm, behaviour \\
+Output & uniform random look & ranked looks with scores \\
+Data quality & unbiased (exploration) & biased towards its own choices \\
+Explainable & trivially & feature weights / importance \\
+Exploration & 100\% & 10\% random picks keep data usable \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Replaying the complete live policy}\label{sec:replay}
+The trigger replay above scores isolated windows. To test the policies together (window, thresholds, cooldown, cap,
+the learned policy's choice to switch or stay, and exploration) we replayed all \SysAnswers{} recorded answers
+through the deployed decision code, polling every 0.5\,s from the moment the answer appeared and applying the
+students' recorded manual changes at their recorded times. Replaying the collection rule reproduces
+\SysMatchThree{} of the \SysLogged{} logged automatic switches within 3\,s, so the replay matches what the study
+system did. The live policy makes \SysLivePerAnswer{} automatic changes per answer instead of \SysStudyPerAnswer{},
+changes \SysLiveAny{} of answers instead of \SysStudyAny{}, and reaches the cap in \SysLiveCap{} instead of
+\SysStudyCap{}. The replay also showed that, with a window that may reach back before the answer appeared,
+\SysNowaitEarly{} of first live switches fired within 1\,s, before any reading was possible. Counting only samples
+after the look appeared removes these (\SysLiveEarly{}) and moves the median first switch from \SysNowaitFirst{}\,s
+to \SysLiveFirst{}\,s; this rule is part of the live protocol (Table~\ref{tab:params}). The companion results paper
+reports the full system evaluation.
+
+% =================================================================================================================
+\section{Generation Policy}
+In the study all six looks were written in advance. The live system writes them on demand with a provider chain
+(OpenAI first, Gemini on error or quota, and an offline fallback that serves the study answers when no key or
+network is available). Its rules are listed in Table~\ref{tab:gen}. The key design choice is to generate \emph{one look
+at a time} with the reason for the change in the prompt. For example, after an automatic switch the prompt contains
+``While reading the `Paragraphs' version the student looked unsettled or confused for several seconds, so explain it
+again as `Step by step' (numbered steps). Make it clearer and easier than before, not longer.'' The previous look is
+included as a reference so that facts stay consistent across looks.
+
+\begin{table}[t]
+\centering
+\caption{Generation policy for LLM-written looks.}
+\label{tab:gen}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lp{5.2cm}}
+\toprule
+Rule & Implementation \\
+\midrule
+Schema & JSON list of typed blocks (heading, paragraph, steps, table, chart, tree, callout, example) \\
+Validation & every block checked by the same validator as the study content; one repair attempt with the errors \\
+Truthfulness & ``never invent statistics: numbers in charts must be true or marked illustrative'' \\
+Length & about 120--220 words per look; one look per call \\
+Reason & why the look changes, from the trigger and the policy, in plain words \\
+Consistency & the previously shown look is passed as a reference \\
+Latency & cache per (question, look); the next likely look is prefetched \\
+Fallback & OpenAI $\rightarrow$ Gemini (next model on 404, 429, 5xx or timeout) $\rightarrow$ offline study answers \\
+Budget & hard spending cap (default USD~2), tracked per call \\
+Privacy & only the question and the reason are sent; never images or sensor values \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =================================================================================================================
+\section{Data and Ethics Policies}
+Table~\ref{tab:ethics} lists the data policies; Fig.~\ref{fig:life} shows the data life cycle. The central rule is
+\emph{numbers only}: frames are processed in memory and discarded, and only class probabilities, valence, arousal and
+gaze coordinates are written. Participants decide at the end of the session whether their data may be kept; if not,
+the session folder is deleted. The shared dataset replaces collector names with laptop codes and keeps no free
+text except short comments about the interface.
+
+\begin{table}[t]
+\centering
+\caption{Data and ethics policies.}
+\label{tab:ethics}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lp{5.4cm}}
+\toprule
+Topic & Policy \\
+\midrule
+Consent & before any recording; states that the webcam estimates expression and gaze and that answers may change \\
+No media & frames analysed live, never stored; no audio \\
+Identity & participant code only; collectors as laptop codes \\
+Withdrawal & stop at any time; at the debrief, choose to keep or delete; deletion is immediate \\
+Minimisation & only signals used by the analysis; screen size, not device identifiers \\
+Third parties & LLM providers receive the question and a reason text, never sensor data \\
+Transparency & live app shows what the camera reads (\emph{calm / unsure / no face}) and a privacy note \\
+Control & every automatic change can be undone; the camera can be switched off \\
+Release & public: code, data card, aggregate results; per-person anonymised CSVs on request for research
+(no re-identification, no redistribution); raw sessions stay with the team \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm and 5mm]
+  \node[sensor] (f) {Webcam\\frame};
+  \node[box, right=of f] (m) {Emotion +\\gaze models};
+  \node[data, right=of m] (n) {Numbers\\(probs, x, y)};
+  \node[data, below=of n] (s) {Session\\folder};
+  \node[box, left=of s] (d) {Debrief:\\keep?};
+  \node[data, left=of d] (r) {Anonymised\\dataset};
+  \node[box, below=of d, fill=cgreyl] (x) {Delete\\folder};
+  \draw[flow] (f) -- node[lab, above]{RAM} (m); \draw[flow] (m) -- (n); \draw[flow] (n) -- (s);
+  \draw[flow] (s) -- (d); \draw[flow] (d) -- node[lab, above]{yes} (r); \draw[flow] (d) -- node[lab, right]{no} (x);
+  \node[lab, above=0.5mm of f] {discarded};
+\end{tikzpicture}
+\caption{Data life cycle: frames never leave memory; the participant decides what is kept.}
+\label{fig:life}
+\end{figure}
+
+% =================================================================================================================
+\section{User-Study Protocol}
+To test whether the live policies help students we specify a within-subject comparison on four new questions not
+seen in training (concept, comparison, calculation, cause--effect); it is implemented end to end and is the next
+step of this work. All looks and quiz items are generated once by the generation policy, reviewed by people and
+frozen, so that every participant sees the same content. Each participant answers
+two questions with the \emph{adaptive} policy (relative trigger plus learned scorer) and two \emph{static} ones (no
+automatic change; manual changes allowed). Which questions are adaptive is counterbalanced by participant number so
+that over every four participants each question is adaptive twice; the order follows the Latin square of the study.
+The rest step provides the calm-face baseline. The trained model's hash is stored with each session. Outcomes are
+the quiz, satisfaction, reading time and the numbers of automatic, manual and reversed changes, compared within
+participant with a Wilcoxon signed-rank test \cite{wilcoxon1945individual} and bootstrap intervals
+\cite{efron1993bootstrap}.
+
+% =================================================================================================================
+\section{What Participants Told Us}
+Of 14 optional comments, five concerned the adaptation itself: ``they switched too often'', ``it kept changing too
+much to other visual styles on its own'', ``changes the view by itself which was a bit annoying and interrupted my
+thinking process'', and two said the timer was too short to read. Others preferred specific looks for specific
+questions (``worked examples were the most helpful since the questions \ldots{} required numerical example based
+explaining''). These comments match the replay result: the collection trigger fired far too often. The live policies
+respond with the relative trigger, a window that starts when the look appears (so no change comes before about 4\,s
+of reading), unlimited manual control and a visible camera status.
+
+\section{Limitations}
+The trigger was tuned on the same participants it was evaluated on; the false-alarm cap and the small grid limit, but
+do not remove, overfitting. Manual requests are an imperfect proxy for ``the student wanted a change''. The
+calm-face check assumes the student is calm during it. The generation policy relies on commercial models whose
+behaviour may change; validation guarantees renderable output, not correctness, so generated looks for a user study
+must be reviewed by people. The replay is counterfactual after the first change, because the recorded face reacted
+to the look actually shown during collection.
+
+\section{Conclusion}
+Writing the adaptive behaviour of an AI assistant down as protocols and policies made it testable. Replaying the
+trigger on recorded sessions showed that the absolute rule interrupts calm students most of the time, and a
+per-student relative rule reduces this about eight-fold; replaying the complete live policy cut automatic changes
+from \SysStudyPerAnswer{} to \SysLivePerAnswer{} per answer and revealed that the window must start when the answer
+appears. We recommend that emotion-adaptive tools (i) calibrate to each
+user, (ii) keep every automatic change reversible, (iii) generate alternatives with the reason in the prompt, and
+(iv) store numbers, not faces.
+
+\section*{Ethics Statement}
+All data were collected with informed consent under the policies of Table~\ref{tab:ethics}. No images or video were
+stored. Participants could withdraw at any time and chose at the end whether their data was kept.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

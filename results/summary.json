@@ -1,0 +1,57 @@
+{
+  "tasks": {
+    "T1": {
+      "title": "Look recommendation (decision time)",
+      "kind": "choice",
+      "rows": 958,
+      "units": 273,
+      "participants": 55,
+      "label_rate": 0.285,
+      "best_model": "mlp"
+    },
+    "T2": {
+      "title": "Keep or go back after an automatic switch",
+      "kind": "binary",
+      "rows": 201,
+      "units": 201,
+      "participants": 47,
+      "label_rate": 0.771,
+      "best_model": "mlp"
+    },
+    "T3": {
+      "title": "Implicit preference (signals while each look was shown)",
+      "kind": "choice",
+      "rows": 958,
+      "units": 273,
+      "participants": 55,
+      "label_rate": 0.285,
+      "best_model": "forest"
+    }
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "minutes": 112.8,
+  "emotion_bias": {
+    "rest_valence_mean": -0.347,
+    "rest_negative_prob_mean": 0.654,
+    "rest_dominant_class_share": {
+      "sad": 0.289,
+      "neutral": 0.233,
+      "contempt": 0.184,
+      "anger": 0.122,
+      "surprise": 0.079,
+      "happy": 0.05,
+      "fear": 0.022,
+      "disgust": 0.022
+    },
+    "reading_negative_share_raw": 0.846,
+    "reading_negative_share_baseline_corrected": 0.244
+  }
+}

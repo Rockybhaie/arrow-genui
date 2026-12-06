@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Implicit preference (signals while each look was shown): 273 choice sets from 55 participants. Mean $\pm$ std over 5 seeds of participant-grouped 5-fold cross-validation (nested 3-fold tuning); CI by participant bootstrap. Chance = 30.2\%.}
+\label{tab:t3-main}
+\small
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Top-1 acc. (\%) & MRR & 95\% CI & vs.\ popular (p) \\
+\midrule
+Random & 30.2 $\pm$ 3.5 & 0.575 $\pm$ 0.021 & [27.4, 32.9] & -12.5 (1.00) \\
+Most popular look & 42.6 $\pm$ 2.0 & 0.653 $\pm$ 0.012 & [36.1, 48.9] & -- \\
+Most popular look per query type & 42.5 $\pm$ 1.3 & 0.656 $\pm$ 0.006 & [36.5, 48.2] & -0.1 (0.54) \\
+Logistic regression & 57.4 $\pm$ 0.9 & 0.748 $\pm$ 0.006 & [50.5, 64.8] & +14.7 (0.00) \\
+Random forest & \textbf{59.2 $\pm$ 0.6} & 0.757 $\pm$ 0.003 & [52.2, 66.5] & +16.6 (0.00) \\
+Gradient boosting & 59.0 $\pm$ 1.5 & \textbf{0.759 $\pm$ 0.007} & [52.1, 65.8] & +16.3 (0.00) \\
+Neural network (MLP) & 56.5 $\pm$ 2.2 & 0.740 $\pm$ 0.012 & [50.8, 62.5] & +13.8 (0.00) \\
+\bottomrule
+\end{tabular}}
+\end{table}

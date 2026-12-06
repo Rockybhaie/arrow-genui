@@ -1,0 +1,28 @@
+# participant data never goes into version control
+data/
+
+# the teammate's full project copy (source of the webcam sensors already merged into hci/ and models/)
+New instructions from miss/Talha(group member work)/
+
+# old phase-1 video stimuli kept locally (copyrighted)
+stimuli/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# API keys (GEMINI_API_KEY=...): never committed
+.env
+
+# Arrow-56 per-person data (anonymised, but the consent form promises public release only in group-level form):
+# shared with researchers on request via Google Drive (see dataset/DATACARD.md). The data card stays public.
+dataset/*.csv
+dataset/*.csv.gz
+results/predictions/
+results/llm_judge.csv
+results/llm_judge_cache.jsonl
+results/system_eval_replay.csv
+results/system_eval_switches.csv
+
+# meeting notes with the instructor (private)
+New instructions from miss/

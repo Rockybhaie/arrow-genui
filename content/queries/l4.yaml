@@ -1,0 +1,165 @@
+id: l4
+type: cause-effect
+subject: Learning science
+query: Why does spaced repetition help you remember more than cramming the night before?
+provenance:
+  generated_by: openai gpt-5-mini via hci/livetest.py (Arrow's live prompt)
+  generated_on: '2026-12-06'
+  cost_usd: 0.0066
+  reviewed_by: null
+  status: draft
+quiz:
+  question: Which explanation best captures why spaced repetition improves long-term memory compared with cramming?
+  options:
+  - It increases total study time so you learn more information.
+  - It forces retrieval after gaps, strengthening memory and consolidation.
+  - It relies on re-reading material repeatedly to prevent forgetting.
+  - It focuses on studying only in one context to reduce confusion.
+  answer: It forces retrieval after gaps, strengthening memory and consolidation.
+looks:
+  text:
+  - type: heading
+    text: Why spaced repetition beats cramming
+  - type: paragraph
+    text: Spaced repetition works because it aligns with how memory is formed and maintained. When you revisit material after
+      a gap, you force **retrieval**, which strengthens the memory trace more than simply re-reading. Each successful recall
+      makes the neural connections more stable through processes like **consolidation** and reconsolidation.
+  - type: paragraph
+    text: 'Cramming exploits short-term storage: you can perform well immediately after intensive study, but those memories
+      aren’t deeply encoded. Spacing introduces a bit of forgetting between sessions, which creates a **desirable difficulty**—retrieving
+      information becomes harder but more durable. That reduces future forgetting compared with a single massed session.'
+  - type: paragraph
+    text: 'Spacing also reduces interference and benefits from **context variability**: studying the same concept in different
+      times and settings creates more retrieval cues. To use this effectively, combine spaced schedules with active recall
+      (flashcards, practice tests) and gradually increase intervals as recall becomes reliable.'
+  visual:
+  - type: heading
+    text: Why spaced repetition beats cramming — visual cycle
+  - type: diagram
+    kind: cycle
+    nodes:
+    - Study 1 (introduce)
+    - Delay → some forgetting
+    - Study 2 (retrieve)
+    - Longer delay
+    - Study 3 (retrieve + apply)
+    - Stable retention
+  - type: paragraph
+    text: 'Spaced repetition spaces study sessions so you must *retrieve* information after some forgetting has occurred.
+      Each successful retrieval rebuilds and strengthens the memory trace (and often in slightly different contexts), which
+      improves long‑term storage. Cramming leads to a high short‑term activation of information but weak consolidation: you
+      can recall it for an exam shortly after, yet it fades quickly.'
+  - type: paragraph
+    text: 'Two core effects explain the difference: the spacing effect (distributed sessions produce more durable memories
+      than one massed session) and the testing effect (active retrieval practices — quizzes, flashcards — strengthen recall
+      more than passive review). Spacing also reduces interference between similar items and gives time for neural consolidation
+      processes (including sleep) to stabilize memories.'
+  - type: callout
+    tone: tip
+    title: Study tip
+    text: Use increasing intervals (e.g., 1 day → 3 days → 1 week → 3 weeks) and make retrieval slightly challenging — that
+      difficulty signals stronger learning. Combine active recall with spaced scheduling for best results.
+  steps:
+  - type: heading
+    text: 'Why spaced repetition beats last‑minute cramming: step‑by‑step'
+  - type: steps
+    items:
+    - title: Initial encoding
+      text: First exposures create memory traces; spaced repetition forces multiple, spaced encodings so the brain stores
+        information more robustly than a single long session.
+    - title: The forgetting curve
+      text: Memory naturally decays over time; reviewing just before you’d forget strengthens the trace more effectively than
+        repeated massed review in one sitting.
+    - title: Retrieval practice
+      text: Each spaced review requires you to retrieve information from memory, and retrieval itself is a powerful learning
+        event that improves long‑term retention.
+    - title: Consolidation and reconsolidation
+      text: Spacing gives the brain time (including during sleep) to consolidate memories; each subsequent review reconsolidates
+        and stabilizes them against forgetting.
+    - title: Reduced interference and cognitive overload
+      text: Short, spaced sessions reduce mental fatigue and interference between topics, whereas cramming overloads working
+        memory and makes later recall harder.
+    - title: Efficient use of study time
+      text: Spaced repetition focuses reviews where they’re most needed (just before forgetting), so you spend less total
+        time studying for better long‑term results than repeated cramming.
+  example:
+  - type: heading
+    text: Why spaced repetition beats cramming
+  - type: paragraph
+    text: Spaced repetition spreads reviews over time so each recall happens when memory is starting to fade. That makes retrieval
+      harder (but successful), which strengthens the memory trace and helps long-term consolidation. Cramming creates strong
+      short-term familiarity but gives the brain little chance to practice retrieving and consolidating information, so the
+      material is lost faster.
+  - type: bullets
+    items:
+    - '**Retrieval practice**: actively recalling strengthens memory more than rereading.'
+    - '**Spacing effect**: intervals let forgetting begin, so retrieval has more benefit.'
+    - '**Consolidation + sleep**: spaced reviews align better with sleep cycles that stabilize memories.'
+    - '**Interference reduction**: spreading topics lowers confusion between similar items.'
+  - type: example
+    title: 'Worked example: 20 flashcards — spaced vs. crammed (illustrative numbers)'
+    setup: You must remember 20 vocabulary words for a test in 4 weeks. Compare a single 3-hour cram session vs. spaced reviews.
+    steps:
+    - 'Cram: Study all 20 for 3 hours the night before. Immediately after, recall ~95% (illustrative). Next day recall drops
+      to ~40%. By exam (4 weeks) recall ≈ 5% (illustrative).'
+    - 'Spaced: Study and review with intervals — Day 0 (learn), Day 1 (quick review), Day 4, Day 10, Day 21. Each successful
+      review boosts retention and slows forgetting.'
+    - After final review (Day 21) immediate recall ≈ 95% and at exam (Day 28) recall ≈ 75% (illustrative).
+    result: Although both reach high short-term recall, spaced reviews yield much higher long-term recall (~75% vs ~5% here
+      — illustrative) because repeated, effortful retrieval strengthens and stabilizes memories.
+  - type: callout
+    tone: tip
+    title: Quick study tip
+    text: Use an SRS app (or calendar) to schedule reviews after increasing intervals, and make reviews active (flashcards,
+      practice problems), not passive rereading.
+  summary:
+  - type: heading
+    text: Why spaced repetition beats cramming
+  - type: table
+    columns:
+    - Key point
+    - Why it helps
+    rows:
+    - - Forgetting curve
+      - Repeated reviews timed as memory fades rebuild and strengthen recall, preventing long-term loss.
+    - - Active retrieval
+      - Spacing forces you to try to recall information repeatedly, which consolidates memory more than passive re-reading.
+    - - Long-term consolidation
+      - Intervals let memories move from short-term to durable long-term storage (hippocampus → cortex).
+    - - Efficient use of effort
+      - Reviewing only when recall becomes hard focuses study on weak points and reduces wasted repetition.
+    - - Interference reduction
+      - Spaced sessions across varied contexts reduce confusion between similar items compared with intense one-night cramming.
+    caption: Key points (compact)
+  - type: paragraph
+    text: 'In short: spaced repetition leverages how memory naturally decays and strengthens it through timed, effortful recall
+      — producing more durable learning and better long-term retention than last-minute cramming.'
+  simple:
+  - type: heading
+    text: Why spaced repetition beats cramming
+  - type: paragraph
+    text: Spaced repetition means studying a little at a time, several times. Cramming means studying a lot once, right before
+      a test. Spaced practice helps your brain keep and use information. Cramming can work short-term, but you forget quickly.
+  - type: bullets
+    items:
+    - Each repeat strengthens memory a bit more.
+    - Time between sessions forces your brain to retrieve info — that makes it stick.
+    - Short sessions avoid tiredness and make focus better.
+    - Reviewing over days or weeks builds long-term recall; one night won’t.
+  - type: steps
+    items:
+    - title: How to use it
+      text: '1) Break study material into small chunks.
+
+        2) Study each chunk for 20–40 minutes.
+
+        3) Wait a day, then review briefly.
+
+        4) Increase the gap each time (2 days, 1 week, 2 weeks).'
+    - title: When cramming can help
+      text: Use cramming only for short-term boosts (like remembering facts for tomorrow). It won’t build lasting understanding.
+  - type: callout
+    tone: analogy
+    title: 'Analogy: watering plants'
+    text: Think of memory like a plant. Spaced repetition is light watering every few days. The plant grows roots and stays
+      healthy. Cramming is pouring a lot of water once. It looks full for a moment, but it won’t thrive long-term.

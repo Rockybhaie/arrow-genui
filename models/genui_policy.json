@@ -1,0 +1,19 @@
+{
+  "kind": "t1-v2",
+  "trained": "2026-12-06T06:17:41",
+  "model": "mlp",
+  "label": "Neural network (MLP)",
+  "params": {
+    "alpha": 3.0
+  },
+  "groups": [
+    "C",
+    "E",
+    "D",
+    "B"
+  ],
+  "rows": 958,
+  "choice_sets": 273,
+  "participants": 55,
+  "metrics": {}
+}

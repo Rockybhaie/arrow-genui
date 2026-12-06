@@ -1,0 +1,415 @@
+\documentclass[conference]{IEEEtran}
+\input{preamble}
+
+\begin{document}
+
+\title{Arrow-56: A Webcam Emotion, Gaze and Interaction Dataset\\for Emotion-Adaptive Generative Answers in Learning}
+
+\author{\IEEEauthorblockN{Arhum Ali Kaleem (29288), Fahad Shah Khan (29255), Muhammad Ahzam (28100)\\
+Talha Mudassar (29195), Muhammad Fahad (29264), Abdullah Irfan (29266)\\
+Arham Jamshaid (29235), Lamaan Ali Bukhsh (29233), Muhammad Sameem (29209)}
+\IEEEauthorblockA{Human--Computer Interaction course project\\
+Institute of Business Administration (IBA), Karachi, Pakistan\\
+Contact: \DataContact{}}}
+
+\maketitle
+
+\begin{abstract}
+Large language models now answer students' questions in any format, but they cannot see whether a student is
+following. We present \emph{Arrow-56}, a dataset collected with a chat assistant whose every answer exists in six
+\emph{looks} (paragraphs, visual, steps, worked example, summary, simple) and changes look on its own when a laptop
+webcam reads a negative facial expression for four seconds. \NParticipants{} university students answered five
+everyday study questions in a counterbalanced design on \NLaptops{} laptops, producing \NInteractions{} answer
+interactions and \NAdaptations{} look changes (\NAuto{} automatic, \NManual{} requested), each linked to the
+four seconds of emotion that preceded it, the student's \emph{Keep} or \emph{Go back} reaction, a satisfaction
+rating, the look they found most helpful and a quiz answer. Synchronised streams of eight-class facial emotion,
+valence and arousal, webcam gaze mapped to answer blocks, and mouse and scroll activity are provided at 10\,Hz.
+The automatic switches followed a random policy, so the data supports unbiased off-policy learning. A first
+analysis shows that the emotion model reads calm faces as negative (mean resting valence \RestValence{}), which
+makes absolute thresholds unreliable and motivates per-student baselines. We describe the protocol, the
+processing pipeline, the files and their quality, and define three benchmark tasks. The anonymised data are available to
+researchers on request.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Affective computing, adaptive user interfaces, generative UI, webcam emotion recognition, eye tracking, dataset,
+learning.
+\end{IEEEkeywords}
+
+% =================================================================================================================
+\section{Introduction}
+Affect shapes learning: confusion that is resolved helps, while confusion that persists turns into frustration and
+boredom \cite{dmello2012dynamics}. Affect-aware tutors respond to such states \cite{dmello2012autotutor}, and
+classroom studies show that facial expressions carry usable signal about engagement
+\cite{whitehill2014faces,bosch2016detecting}. Meanwhile, the way students get explanations has changed: a chat
+assistant can now generate an answer as text, a diagram, a table or a worked example on demand, and generative
+user interfaces build the whole presentation per request \cite{leviathan2025generative}. What is missing is the
+link between the two: data on how students react when an AI answer \emph{changes its form} because of what a
+webcam sees.
+
+Existing affect datasets record faces while people watch videos or work on fixed tasks
+\cite{gupta2016daisee,mollahosseini2019affectnet}; adaptive-interface studies record interaction but rarely affect
+\cite{findlater2004comparison,gajos2010supple}. Neither captures the closed loop of \emph{sensing $\rightarrow$
+interface change $\rightarrow$ the user's verdict on that change}, which is exactly what an adaptive policy needs to
+learn from.
+
+We built \emph{Arrow}, a realistic chat assistant, and recorded \NParticipants{} students using it. Every answer
+existed in six looks; a webcam emotion model and a simple rule decided when to switch, and a \emph{random} choice
+among unseen looks decided what to switch to, so that the logged decisions are unbiased. Each switch was followed by
+a \emph{Keep this view / Go back} prompt (Fig.~\ref{fig:ui-keep}).
+
+\noindent Our contributions are:
+\begin{itemize}
+  \item \textbf{A protocol} for collecting closed-loop affect--interface data with consumer hardware only (one
+        laptop webcam), with counterbalanced question order and starting looks, published as open code.
+  \item \textbf{The Arrow-56 dataset}: \NParticipants{} participants, \NInteractions{} interactions,
+        \NAdaptations{} look changes with pre-change emotion windows and explicit user verdicts, synchronised 10\,Hz
+        emotion, gaze, area-of-interest and interaction streams, and post-answer ratings and quiz outcomes.
+  \item \textbf{A data-quality and bias analysis}, including evidence that a common webcam emotion model labels
+        resting faces as negative, which quantifies why per-user baselines are needed.
+  \item \textbf{Three benchmark tasks} with participant-grouped splits and baselines (look recommendation, keep vs.\
+        go back, implicit preference), evaluated in depth in the companion paper.
+\end{itemize}
+
+\noindent The collection software, processing pipeline, data card and analysis code are available at
+\url{https://github.com/Rockybhaie/arrow-genui}. Because participants consented to public release only in
+group-level form, the per-person files are shared with researchers on request (\DataContact{}) under terms
+that forbid re-identification and redistribution.
+
+% =================================================================================================================
+\section{Related Work}
+\subsection{Affect in learning and engagement datasets}
+D'Mello and Graesser showed that confusion, frustration and boredom follow characteristic transitions during
+complex learning \cite{dmello2012dynamics} and built tutors that respond to them \cite{dmello2012autotutor}.
+Facial expressions predict engagement judgements \cite{whitehill2014faces} and can be detected in real classrooms
+\cite{bosch2016detecting}. DAiSEE \cite{gupta2016daisee} provides 9{,}068 video snippets of 112 users labelled for
+boredom, confusion, engagement and frustration; AffectNet \cite{mollahosseini2019affectnet} and RAF-DB
+\cite{li2017rafdb} provide in-the-wild expression images with categorical labels (and, for AffectNet, valence and
+arousal). These resources label \emph{how people look}; they do not record what an interface did in response.
+Barrett et al.\ caution that facial movements are not a direct read-out of emotion \cite{barrett2019emotional}, a
+point our resting-face analysis confirms empirically (Sec.~\ref{sec:bias}).
+
+\subsection{Webcam sensing}
+Off-the-shelf webcams now support face landmarking \cite{lugaresi2019mediapipe} and gaze estimation
+\cite{papoutsaki2016webgazer}, and small classifiers such as YOLO11 \cite{jocher2024yolo11} run in real time on a
+laptop CPU. We combine these so the whole study runs on the participant's laptop and stores numbers only.
+
+\subsection{Adaptive and generative interfaces}
+Mixed-initiative design argues that automatic actions must be cheap to undo and timed with care
+\cite{horvitz1999principles}; adaptive menus help only when predictable \cite{findlater2004comparison}; and
+interfaces can be generated per user from a cost model \cite{gajos2010supple}. Generative UI makes the presentation
+itself an LLM output \cite{leviathan2025generative}. On the learning side, matching instruction to a declared
+``learning style'' lacks evidence \cite{pashler2008learning}, whereas reducing extraneous load and choosing the right
+format for the content does help \cite{sweller1988cognitive,mayer2009multimedia}. Our looks are therefore not
+learning styles assigned up front: they are alternatives offered \emph{when a student seems stuck}, and the student
+has the last word.
+
+\begin{table}[t]
+\centering
+\caption{Arrow-56 compared with related resources. \cmark{} = provided, \xmark{} = not provided.}
+\label{tab:datasets}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Resource & People & Face & Gaze & UI change & User verdict & Learning outcome \\
+\midrule
+DAiSEE \cite{gupta2016daisee}            & 112 & \cmark{} (video) & \xmark{} & \xmark{} & \xmark{} & \xmark{} \\
+AffectNet \cite{mollahosseini2019affectnet} & -- & \cmark{} (images) & \xmark{} & \xmark{} & \xmark{} & \xmark{} \\
+Classroom affect \cite{bosch2016detecting}  & -- & \cmark{} & \xmark{} & \xmark{} & \xmark{} & \xmark{} \\
+Adaptive menus \cite{findlater2004comparison} & -- & \xmark{} & \xmark{} & \cmark{} & \cmark{} (prefs) & \xmark{} \\
+\textbf{Arrow-56 (ours)} & \textbf{\NParticipants{}} & \cmark{} (numbers) & \cmark{} & \cmark{} & \cmark{} & \cmark{} (quiz) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =================================================================================================================
+\section{Study Design}
+\subsection{Arrow and the six looks}
+Arrow imitates a familiar AI chat assistant (sidebar, composer, model picker) so that participants behave as they
+would with a real tool. The study was presented as an ``AI assistant study''; the consent form stated that the webcam
+estimates facial expression and gaze (numbers only, no video saved) and that the way an answer is shown may change
+while reading. Every answer existed in six looks (Fig.~\ref{fig:looks}): \look{Paragraphs} (written
+explanation), \look{Visual} (charts and diagrams), \look{Step by step} (numbered steps), \look{Worked example},
+\look{Summary} (key points in a short table) and \look{Simple} (plain words and an everyday comparison). The looks
+of one question carry the same facts; they differ only in form. A button \emph{Show this differently} let students
+pick any look themselves.
+
+\begin{figure*}[t]
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{ccc}
+\includegraphics[height=3.9cm]{ui/look_text.png} & \includegraphics[height=3.9cm]{ui/look_steps.png} &
+\includegraphics[height=3.9cm]{ui/look_summary.png} \\
+\footnotesize (a) Paragraphs & \footnotesize (b) Step by step & \footnotesize (c) Summary \\[2pt]
+\includegraphics[height=4.6cm]{ui/look_visual.png} & \includegraphics[height=4.6cm]{ui/look_example.png} &
+\includegraphics[height=4.6cm]{ui/look_simple.png} \\
+\footnotesize (d) Visual & \footnotesize (e) Worked example & \footnotesize (f) Simple \\
+\end{tabular}
+\caption{One answer (``List the different machine learning models used for data analysis'') in the six looks.
+All blocks are rendered from a validated JSON block list (headings, paragraphs, steps, tables, bar charts, trees,
+callouts), so the same renderer serves the study and the live LLM system.}
+\label{fig:looks}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ui/keep_prompt.png}
+\caption{An automatic switch: after four seconds of negative expression the answer changed from \look{Step by
+step} to \look{Simple} and asks \emph{Keep this view} or \emph{Go back}. The bar under the prompt counts down 8\,s;
+no answer counts as kept.}
+\label{fig:ui-keep}
+\end{figure}
+
+\subsection{Questions}
+Five questions cover five answer types common in student use of assistants (Table~\ref{tab:queries}). Each has one
+multiple-choice quiz item that tests understanding, not wording. The content was drafted with an LLM from the study
+plan, reviewed by the team and frozen before collection; a hash of every content file is stored with each session.
+
+\begin{table}[t]
+\centering
+\caption{The five study questions.}
+\label{tab:queries}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Type & Subject & Question \\
+\midrule
+Comparison   & Machine learning & List the different machine learning models used for data analysis. \\
+Concept      & Web \& networks  & What happens when I type a website address into my browser? \\
+Cause--effect & Computer systems & Why does my computer slow down when I open too many apps? \\
+Plan         & Study skills     & How should I prepare for my final exams in 2 weeks? \\
+Calculation  & Grades           & How do I calculate my GPA? \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Session protocol}
+A session (median \DurationMedian{} minutes) ran in the browser in full screen and followed the steps in
+Fig.~\ref{fig:timeline}: consent; demographics; a nine-point webcam gaze calibration with three validation points
+(repeated once if the mean error exceeded 15\% of the screen diagonal); a 15\,s rest with a neutral screen that
+records each participant's calm face (30\,s for the first four participants); the five questions; a final
+questionnaire (favourite look, free comment); and a debrief where participants chose whether their data could be
+kept. For each question the student pressed \emph{Ask}, saw a 1.4\,s ``generating'' pause and the answer in its
+starting look, and could finish after at least 25\,s. They then rated satisfaction (1--7), named the look that helped
+most among those they saw, and answered the quiz item.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=1.5mm, every node/.style={font=\scriptsize}]
+  \tikzset{st/.style={box, minimum height=8mm, text width=#1, align=center}}
+  \node[st=12mm, fill=cgreyl] (c) {Consent};
+  \node[st=14mm, fill=cgreyl, right=of c] (d) {Demo-\\graphics};
+  \node[st=16mm, sensor, right=of d] (g) {Gaze\\calibration\\(9+3 pts)};
+  \node[st=14mm, sensor, right=of g] (r) {Rest 15\,s\\(calm face)};
+  \node[st=58mm, ui, right=of r] (q) {5 questions, counterbalanced order\\[1pt]
+        \tiny Ask $\rightarrow$ answer in its starting look $\rightarrow$ read $\geq$25\,s (auto / manual look changes)
+        $\rightarrow$ satisfaction, most helpful look, quiz};
+  \node[st=14mm, fill=cgreyl, right=of q] (f) {Final\\questions};
+  \node[st=14mm, fill=cgreyl, right=of f] (b) {Debrief\\(keep data?)};
+  \draw[flow] (c) -- (d); \draw[flow] (d) -- (g); \draw[flow] (g) -- (r); \draw[flow] (r) -- (q);
+  \draw[flow] (q) -- (f); \draw[flow] (f) -- (b);
+  \draw[cblue, line width=1.2pt] ([yshift=-3mm]g.south west) -- ([yshift=-3mm]b.south east)
+        node[pos=0.5, below, text=cblue] {webcam: emotion $\sim$10\,Hz, gaze, face presence; browser: mouse, scroll, clicks, block layout};
+\end{tikzpicture}
+\caption{Session protocol. Blue: steps and streams recorded by the webcam; violet: the question phase.}
+\label{fig:timeline}
+\end{figure*}
+
+\subsection{Adaptation during collection}
+While an answer was on screen, the browser polled the server every 500\,ms. A face sample counted as negative if its
+valence was below $-0.15$ or the summed probability of anger, contempt, disgust, fear and sadness exceeded 0.5. If at
+least 75\% of the samples of the last 4\,s were negative (with a face in $\geq$80\% of them), the answer switched to a
+\emph{randomly chosen look the student had not yet seen}, at most twice per question and never within 15\,s of a
+previous change. The random choice is deliberate: it makes the logged data an unbiased exploration of the six looks,
+so a learned policy can later be evaluated off-line without the selection bias a hand-made rule would introduce.
+
+\subsection{Counterbalancing}
+With participant number $k$ (from 0), the question order is row $k \bmod 5$ of a cyclic Latin square, and question $i$
+starts in look $(i+k) \bmod 6$. Over every six consecutive participants each question starts once in every look, and
+each participant starts in five different looks. Fig.~\ref{fig:adapt}b confirms the near-uniform starting looks.
+
+\subsection{Sensing}
+\textbf{Emotion.} A YOLO11n classifier \cite{jocher2024yolo11} fine-tuned on RAF-DB \cite{li2017rafdb} and a subset
+of AffectNet \cite{mollahosseini2019affectnet} (eight classes; 73.7\% top-1, 0.68 macro-F1 on 2{,}891 held-out
+images) runs on a MediaPipe face crop \cite{lugaresi2019mediapipe} at about 10\,Hz. Valence and arousal are the
+probability-weighted positions of the classes on Russell's circumplex \cite{russell1980circumplex}.
+\textbf{Gaze.} The EyeTrax library maps MediaPipe iris landmarks to screen coordinates after the calibration; the
+browser reports the screen rectangle of every answer block, so each gaze sample is assigned to a block (e.g.\ a bar
+chart or a table). \textbf{Interaction.} Mouse position, clicks, scrolls and every look shown are logged with the
+same clock. No image or video is stored.
+
+\subsection{Participants}
+\NParticipants{} students (age \AgeMin{}--\AgeMax{}, median \AgeMedian{}; \NCS{} in Computer Science / IT) took part
+between \DateFirst{} and \DateLast{}, recruited by five team members on five laptops (Fig.~\ref{fig:demo}).
+Participation was voluntary and unpaid.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{p1_demographics.pdf}
+\caption{Participants: age, programme and self-rated confidence when studying.}
+\label{fig:demo}
+\end{figure*}
+
+% =================================================================================================================
+\section{The Dataset}
+\subsection{Processing pipeline}
+Raw sessions from the five laptops are merged by one command (\texttt{python run.py dataset}), shown in
+Fig.~\ref{fig:pipeline}. It keeps complete, non-pilot sessions whose participants agreed to keep their data,
+converts all times to seconds since session start, replaces collector names by laptop codes, resolves two
+participant folders whose internal IDs collided with another site (renamed P58/P59, original IDs kept), computes data
+quality from the raw streams, and writes the files of Table~\ref{tab:files} with a data card.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm and 4mm]
+  \node[sensor] (cam) {Webcam};
+  \node[box, right=of cam] (yolo) {YOLO11n\\emotion};
+  \node[box, below=of yolo] (eye) {EyeTrax\\gaze};
+  \node[ui, left=of eye] (br) {Browser\\(Arrow)};
+  \node[data, right=8mm of yolo] (raw) {Raw session\\CSV + JSON};
+  \node[box, below=of raw] (build) {\texttt{run.py dataset}\\clean, anonymise};
+  \node[data, below=of build] (ds) {Arrow-56\\(Table~\ref{tab:files})};
+  \draw[flow] (cam) -- (yolo); \draw[flow] (cam) |- (eye);
+  \draw[flow] (yolo) -- node[lab, above]{probs, V/A} (raw);
+  \draw[flow] (eye) -- node[lab, above, pos=0.4]{x, y} (raw.south west);
+  \draw[flow] (br) |- node[lab, below, pos=0.75]{looks, mouse, blocks} ([yshift=-2mm]build.west);
+  \draw[flow] (raw) -- (build); \draw[flow] (build) -- (ds);
+  \node[lab, below=1mm of br, text width=20mm, align=center] {no images stored};
+\end{tikzpicture}
+\caption{From webcam frame to dataset: only numbers leave the sensors.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Files of Arrow-56 (all times in seconds since session start).}
+\label{tab:files}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrl}
+\toprule
+File & Rows & One row per \\
+\midrule
+\texttt{participants.csv} & \NParticipants{} & person: demographics, order, start looks, screen, quality \\
+\texttt{interactions.csv} & \NInteractions{} & person $\times$ question: looks seen, ratings, quiz, emotion \\
+\texttt{adaptations.csv} & \NAdaptations{} & look change: trigger, from/to, verdict, 4\,s emotion before \\
+\texttt{questionnaires.csv} & -- & answer: consent, demographics, ratings, comments \\
+\texttt{looks.csv} & -- & look shown: initial / auto / manual / back \\
+\texttt{markers.csv} & -- & step start / end \\
+\texttt{aoi.csv.gz} & -- & answer block $\times$ layout snapshot: screen rectangle \\
+\texttt{timeline.csv.gz} & \TimelineRows{} & 100\,ms bin of rest and reading: emotion, gaze, block, mouse \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Data quality}
+A face was found in \FaceReading{} of reading time and gaze was valid in \GazeReading{} (Fig.~\ref{fig:quality}).
+\NWeakCalib{} participants had a weak gaze calibration (error above the threshold after two attempts); their gaze is
+kept but flagged. One participant has no look changes at all; one laptop did not record the screen size. All issues
+are listed per participant in \texttt{participants.csv}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{p1_quality.pdf}
+\caption{Per-participant signal quality during reading, sorted by face coverage. Triangles: weak gaze
+calibration.}
+\label{fig:quality}
+\end{figure*}
+
+% =================================================================================================================
+\section{Descriptive Analysis}
+\subsection{Look changes and verdicts}
+Of the \NAdaptations{} look changes, \NAuto{} were automatic and \NManual{} were requested by the students
+(Fig.~\ref{fig:adapt}a). Automatic changes were rarely undone: \NKept{} were kept explicitly, \NNoAnswer{} were left
+to time out (kept) and only \NBack{} were reversed (\KeepRate{} kept). \look{Step by step} was the look most often
+named as most helpful (\TopLookN{} of \NInteractions{} answers), while \look{Paragraphs}, the default of most
+assistants, was named least (Fig.~\ref{fig:adapt}b). Mean satisfaction was \Satisfaction{} of 7 and \QuizCorrect{} of
+quiz answers were correct.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{p1_adaptations.pdf}
+\caption{(a) Look changes by trigger and the students' verdict on automatic ones. (b) How often each look was the
+starting look (counterbalanced) versus named most helpful.}
+\label{fig:adapt}
+\end{figure*}
+
+\subsection{Resting faces read as negative}\label{sec:bias}
+During the calm rest step the emotion model's mean valence was \RestValence{} and the summed negative-class
+probability \RestNeg{}; \emph{sad} and \emph{contempt} were among the most frequent top classes for faces at rest
+(Fig.~\ref{fig:bias}). With the study's absolute thresholds, \ReadNegRaw{} of reading samples counted as negative;
+measured against each student's own resting face, only \ReadNegCorr{} did. This is consistent with the caution that
+facial configurations are not universal emotion signals \cite{barrett2019emotional} and with domain shift between
+posed or web images and a laptop webcam at reading distance. It means that the collection rule fired on many calm
+students (which, because the switch target was random, does not bias the dataset but does make the trigger noisy),
+and that any deployed trigger should be relative to the user. The companion protocols paper tunes such a relative
+trigger on this data.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{p1_rest_bias.pdf}
+\caption{The emotion model at rest. Left: mean valence of each participant during the calm rest step; most fall
+below the study threshold. Right: share of resting samples by top class.}
+\label{fig:bias}
+\end{figure*}
+
+\subsection{Emotion around a look change}
+Fig.~\ref{fig:switch} aligns the negative-class probability, relative to the resting face, on every look change.
+The signal is about 0.05 above rest throughout reading and rises slightly in the four seconds before automatic
+changes (the trigger window, by construction). Before \emph{manual} requests, when the student actively wanted a
+different look, there is no clear rise. Facial expression alone is therefore a weak cue for \emph{when} a student
+wants a change, an important negative result for emotion-adaptive interfaces.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{p1_emotion_switch.pdf}
+\caption{Negative-class probability relative to the student's rest baseline, aligned on look changes (mean and 95\%
+CI over changes, 1.5\,s smoothing).}
+\label{fig:switch}
+\end{figure}
+
+% =================================================================================================================
+\section{Benchmark Tasks}
+All tasks use participant-grouped splits, so no person appears in both training and test data.
+\textbf{T1 -- Look recommendation} (\TOneUnits{} choice sets): at the moment a look is about to change, rank the
+candidate looks so that the one the student will name most helpful comes first, using only information available at
+that moment. \textbf{T2 -- Keep or go back} (\TTwoUnits{} automatic switches): predict whether an automatic switch will
+be kept (\TTwoKeepRate{} kept). \textbf{T3 -- Implicit preference} (\TThreeUnits{} sets): after reading, infer the
+preferred look from how the student behaved on each look (time, revisits, emotion, gaze). Baselines from the
+companion paper: on T1 the most popular look reaches \TOnePopular{} (random \TOneRandom{}) and the best learned model
+\TOneBest{}; on T3 the best learned model reaches \TThreeBest{}. T1 is therefore an open problem.
+
+% =================================================================================================================
+\section{Limitations}
+Participants were mostly computer-science students of a narrow age range, recruited by the team, which limits
+generality. Each session was short (five questions), so long-term effects such as habituation to automatic changes
+are not covered. The emotion model was trained on web images and is biased on webcam faces at rest
+(Sec.~\ref{sec:bias}); we release its outputs, not images, so other models cannot be re-run on the same frames. Gaze
+from a webcam is coarse, and ten participants had weak calibration. The first four participants rested for 30\,s
+instead of 15\,s. The collection rule was deliberately simple; its random look choice favours unbiased data over the
+best possible experience during collection.
+
+\section{Conclusion}
+Arrow-56 records what happens when an AI answer changes its form because of a student's face: the expression
+before, the change, the student's verdict and the learning outcome. It shows that a webcam can drive such changes
+with consumer hardware, that students accept most of them, and that facial expression measured against a
+per-student baseline is necessary but still weak evidence of confusion. We hope the data and code help others build
+adaptive generative interfaces that are tested on real reactions rather than assumptions.
+
+\section*{Ethics Statement}
+Participants gave informed consent before any recording, could stop at any time, and decided at the end whether their
+data could be kept; data of participants who declined was deleted. The webcam was processed on the participant's
+laptop and only numbers (class probabilities, valence, arousal, gaze coordinates) were stored; no images, video or
+audio were recorded. Names were never linked to data; collectors are identified only by laptop codes. The
+consent form promised public release only in group-level form, so the public repository contains aggregate
+results only and the anonymised per-person files are shared on request for research. The only free text
+in the dataset is 14 optional end-of-session comments about the interface, which we checked contain no names or other
+identifying details.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

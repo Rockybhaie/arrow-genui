@@ -1,0 +1,169 @@
+id: l2
+type: comparison
+subject: Operating systems
+query: What is the difference between a process and a thread?
+provenance:
+  generated_by: openai gpt-5-mini via hci/livetest.py (Arrow's live prompt)
+  generated_on: '2026-12-06'
+  cost_usd: 0.0068
+  reviewed_by: null
+  status: draft
+quiz:
+  question: Which statement best captures the fundamental difference between a process and a thread?
+  options:
+  - A process and a thread both have separate memory spaces but threads are faster to create.
+  - A process has its own address space and resources; threads run inside a process and share that memory and resources.
+  - Threads have stronger isolation than processes and do not need synchronization.
+  - Processes share the same heap and file descriptors while threads each have independent heaps.
+  answer: A process has its own address space and resources; threads run inside a process and share that memory and resources.
+looks:
+  text:
+  - type: heading
+    text: Difference between a process and a thread
+  - type: paragraph
+    text: 'A **process** is an independent program in execution with its own memory space (address space), resources, and
+      system state. It is isolated from other processes: communication requires explicit mechanisms like pipes, sockets, or
+      shared memory. Processes provide strong protection — a crash in one normally doesn’t directly corrupt another.'
+  - type: paragraph
+    text: A **thread** is a lightweight execution unit that runs inside a process. Threads in the same process share the process’s
+      memory and resources (heap, file descriptors) but have their own CPU registers and stack. This makes inter-thread communication
+      cheaper (shared memory) but also introduces risks like data races and the need for synchronization (mutexes, semaphores).
+  - type: paragraph
+    text: 'Key trade-offs: processes give isolation and safety at the cost of higher overhead to create/communicate; threads
+      give performance and lower overhead but need careful synchronization. Many systems use both: multiple processes for
+      isolation and multiple threads per process for concurrency.'
+  visual:
+  - type: heading
+    text: Process vs Thread — core relationship
+  - type: diagram
+    kind: flow
+    nodes:
+    - Program (executable file)
+    - 'Process: own address space, OS resources'
+    - 'Thread A: shares process memory, has own stack & registers'
+    - 'Thread B: shares process memory, has own stack & registers'
+    - 'OS scheduler: schedules processes & threads'
+  - type: paragraph
+    text: 'A process is an instance of a running program that the OS gives its own address space and resources (open files,
+      virtual memory, etc.). A thread is a unit of execution inside a process: threads in the same process share memory and
+      resources but have separate stacks and CPU context.'
+  - type: bullets
+    items:
+    - '**Isolation:** Processes are isolated (separate memory). Threads within a process are not isolated — they share memory.'
+    - '**Creation cost:** Creating a process is heavier (more OS work) than creating a thread.'
+    - '**Communication:** Inter-process communication (IPC) is slower and explicit; threads communicate via shared memory
+      (faster but needs synchronization).'
+    - '**Failure domain:** A crash in one process usually doesn''t crash others; a crash in one thread can corrupt the whole
+      process.'
+    - '**Scheduling:** OS schedules threads (or lightweight processes) on CPUs; processes contain threads that the scheduler
+      dispatches.'
+  - type: callout
+    tone: tip
+    title: Quick study tip
+    text: 'Think: process = sandbox + resources; thread = worker inside that sandbox. When debugging concurrency bugs, check
+      shared data and synchronization between threads.'
+  steps:
+  - type: heading
+    text: Process vs Thread — step-by-step differences
+  - type: steps
+    items:
+    - title: Basic definition
+      text: A process is an instance of a running program with its own memory space; a thread is a single sequence of execution
+        (a lightweight unit) inside a process that shares that process’s memory and resources.
+    - title: Memory and resource isolation
+      text: Processes have separate address spaces and file descriptors, so one process can’t directly corrupt another’s memory;
+        threads within the same process share the address space and can access the same variables and resources.
+    - title: Creation and switching cost
+      text: Creating or switching between processes is heavier (more OS overhead) because it involves managing separate memory
+        contexts; threads are cheaper to create and context-switch because they share the process context.
+    - title: Communication and synchronization
+      text: Inter-process communication (IPC) requires OS mechanisms (pipes, sockets, shared memory) and is slower; threads
+        communicate via shared variables but need synchronization (mutexes, semaphores) to avoid race conditions.
+    - title: Failure isolation and stability
+      text: A crash or memory fault in one process usually doesn’t bring down other processes; a crash in one thread can corrupt
+        the process and terminate all threads in that process.
+    - title: Typical use cases
+      text: Use separate processes for isolation (security, fault tolerance) and separate threads for concurrency within a
+        task (parallelism on multicore CPUs, responsive GUIs, background workers).
+  example:
+  - type: heading
+    text: Process vs Thread — quick worked example to learn the difference
+  - type: paragraph
+    text: 'A process is an independent program instance with its own memory space, resources, and operating-system context.
+      A thread is a lightweight execution unit within a process: threads share the process’s address space and resources but
+      have their own CPU registers and stack. In short: processes isolate; threads share.'
+  - type: bullets
+    items:
+    - 'Isolation: Processes have separate virtual memory; threads in the same process share that memory.'
+    - 'Overhead: Creating/switching processes is heavier (more OS work) than creating/switching threads.'
+    - 'Communication: Inter-process communication (IPC) is slower; threads communicate via shared memory easily but need synchronization.'
+    - 'Failure domain: A crash in one process doesn’t (usually) crash others; a crash in a process crashes all its threads.'
+  - type: example
+    title: Worked example (illustrative numbers)
+    setup: A program (Process P) allocates a 30 MB heap and spawns 2 threads. Each thread gets a 1 MB stack (illustrative).
+    steps:
+    - 'Process P has address space: 30 MB heap + code + data = shared by threads.'
+    - Thread T1 and T2 each have separate 1 MB stacks and their own CPU context.
+    - T1 writes to heap[0] — T2 can read that same heap location immediately (shared memory).
+    - If P crashes (segfault), both T1 and T2 stop because they belong to P.
+    result: Threads share P’s 30 MB heap; they only differ by per-thread stacks and registers. Processes would require separate
+      30 MB heaps (more isolation and overhead).
+  - type: callout
+    tone: tip
+    title: When to use which
+    text: Use multiple processes for strong isolation and fault tolerance (e.g., microservices). Use threads for lightweight
+      concurrency when threads need fast shared-memory access (e.g., worker threads in the same app).
+  summary:
+  - type: heading
+    text: Process vs Thread — Summary
+  - type: table
+    columns:
+    - Aspect
+    - Process
+    - Thread
+    rows:
+    - - Definition
+      - Independent execution unit with its own memory space and resources.
+      - Lightweight execution unit that runs within a process and shares its memory.
+    - - Memory & Resources
+      - Has separate address space, file descriptors and OS resources.
+      - Shares the process's address space, open files, and resources.
+    - - Isolation
+      - Strong isolation — one process crashing usually doesn't corrupt others.
+      - Weak isolation — a thread crash can corrupt the whole process.
+    - - Creation & Context Switch Cost
+      - Higher cost to create and switch (heavier OS involvement).
+      - Lower cost to create and switch (faster scheduling).
+    - - Communication
+      - Inter-process communication (IPC) required — slower (pipes, sockets, shared memory).
+      - Communication via shared memory — faster but needs synchronization (locks).
+    - - Use cases
+      - Running separate programs, sandboxing, reliability boundaries.
+      - Parallel work inside a program (UI threads, worker threads).
+    caption: Key differences at a glance
+  - type: paragraph
+    text: 'In short: processes provide isolation and independent resources; threads provide lightweight concurrency inside
+      a process by sharing memory and resources, so they’re faster but require careful synchronization.'
+  simple:
+  - type: heading
+    text: Process vs Thread — the simple difference
+  - type: paragraph
+    text: A process is a program running on your computer. A thread is a smaller unit of work inside that process. Think of
+      a process as a house and threads as rooms where people can work.
+  - type: bullets
+    items:
+    - 'Memory and data: A process has its own memory space. Threads in the same process share the same memory and can see
+      the same data.'
+    - 'Isolation: Processes are isolated from each other. Crashing one process usually won’t crash others. A bad thread can
+      still ruin its whole process.'
+    - 'Cost to start: Creating a process is heavier and slower. Creating a thread is lighter and faster.'
+    - 'Communication: Processes need special channels (like pipes or messages) to talk. Threads communicate by reading/writing
+      shared memory (but must coordinate to avoid conflicts).'
+    - 'Use: Use multiple processes for strong isolation. Use multiple threads for tasks that need fast sharing or many small,
+      related jobs.'
+  - type: callout
+    tone: analogy
+    title: Analogy — house and rooms
+    text: A process is a house with its own locks and utilities. Threads are rooms inside the house. People in different houses
+      need mail or a phone to share things (process communication). People in the same house can pass notes or leave things
+      on the table (threads share memory), but they must agree on who uses what and when.

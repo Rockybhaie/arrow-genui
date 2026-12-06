@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) per query type, best learned model vs.\ most popular look (seeds pooled).}
+\label{tab:by-type}
+\small
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{llclcc}
+\toprule
+Task & Query type & n & Best model & Model & Popular \\
+\midrule
+T1 & calculation & 55 & Neural network (MLP) & \textbf{59.6} & 50.2 \\
+T1 & cause-effect & 55 & Neural network (MLP) & \textbf{42.5} & 32.4 \\
+T1 & comparison & 54 & Neural network (MLP) & 24.4 & \textbf{34.4} \\
+T1 & concept & 54 & Neural network (MLP) & 41.9 & \textbf{50.4} \\
+T1 & plan & 55 & Neural network (MLP) & 44.4 & \textbf{45.8} \\
+T2 & calculation & 37 & Neural network (MLP) & \textbf{88.6} & 53.5 \\
+T2 & cause-effect & 47 & Neural network (MLP) & \textbf{69.4} & 46.8 \\
+T2 & comparison & 41 & Neural network (MLP) & \textbf{59.0} & 46.8 \\
+T2 & concept & 35 & Neural network (MLP) & \textbf{73.1} & 37.7 \\
+T2 & plan & 41 & Neural network (MLP) & \textbf{77.1} & 44.9 \\
+T3 & calculation & 55 & Random forest & \textbf{62.2} & 50.2 \\
+T3 & cause-effect & 55 & Random forest & \textbf{70.2} & 32.4 \\
+T3 & comparison & 54 & Random forest & \textbf{43.3} & 34.4 \\
+T3 & concept & 54 & Random forest & \textbf{60.7} & 50.4 \\
+T3 & plan & 55 & Random forest & \textbf{59.3} & 45.8 \\
+\bottomrule
+\end{tabular}}
+\end{table}

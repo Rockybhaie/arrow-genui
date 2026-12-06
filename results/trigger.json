@@ -1,0 +1,30 @@
+{
+  "absolute": {
+    "rule": "absolute",
+    "valence_below": -0.15,
+    "negative_prob_above": 0.5,
+    "calm_rate": 0.42060222192669044,
+    "read_rate": 0.5611527875402497,
+    "manual_hit": 0.6112469437652812,
+    "n_manual": 409,
+    "participants": 56,
+    "relative_valence_below": NaN,
+    "relative_negative_above": NaN,
+    "lift": 0.05009415622503155
+  },
+  "chosen": {
+    "rule": "relative",
+    "valence_below": NaN,
+    "negative_prob_above": NaN,
+    "calm_rate": 0.04895209337653557,
+    "read_rate": 0.15892158650551927,
+    "manual_hit": 0.2273838630806846,
+    "n_manual": 409,
+    "participants": 56,
+    "relative_valence_below": -0.3,
+    "relative_negative_above": 0.15,
+    "lift": 0.06846227657516532
+  },
+  "max_calm": 0.05,
+  "calib_s": 8.0
+}

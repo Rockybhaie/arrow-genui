@@ -1,0 +1,34 @@
+# Core
+fastapi>=0.110
+uvicorn>=0.29
+pyyaml>=6.0
+pandas>=2.0
+numpy>=1.26
+rich>=13.0
+
+# Webcam sensors (config/devices.yaml): facial emotion via our YOLO11n model (ONNX), gaze via EyeTrax
+opencv-python>=4.8
+mediapipe>=0.10.14
+onnxruntime>=1.17
+scikit-learn>=1.3
+# eyetrax pins numpy<2, which clashes with current OpenCV; install it separately without its pins:
+#   pip install --no-deps eyetrax
+
+# Analysis (python run.py compare / tune-trigger / livetest-report) and the paper figures
+joblib>=1.3
+scipy>=1.11
+matplotlib>=3.8
+
+# Live Arrow writes looks with OpenAI, then Gemini, over plain HTTPS (httpx, below; keys in .env).
+# Only for agent.generator.provider: anthropic:
+# anthropic
+
+# UI screenshots + overflow check (tools/ui_check.py, tools/paper_shots.py); drives the installed Microsoft Edge
+playwright>=1.40
+
+# Tests (httpx is also used by the agent for the Gemini API)
+pytest>=8.0
+httpx>=0.27
+
+# Optional hardware adapters in hci/sensors/ (not used by the webcam setup):
+# tobii-research · pylsl · bleak · pyshimmer · pyserial

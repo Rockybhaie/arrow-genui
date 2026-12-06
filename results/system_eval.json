@@ -1,0 +1,196 @@
+{
+  "replay": {
+    "collection": {
+      "answers": 280,
+      "participants": 56,
+      "switches": 416,
+      "per_answer": 1.4857142857142858,
+      "per_min": 2.401131302248175,
+      "share_any": 0.9071428571428571,
+      "share_max": 0.5785714285714286,
+      "first_s_median": 0.5,
+      "first_s_q25": 0.5,
+      "first_within_1s": 0.6299212598425197,
+      "by_type": {
+        "calculation": 1.446,
+        "cause-effect": 1.5,
+        "comparison": 1.518,
+        "concept": 1.464,
+        "plan": 1.5
+      },
+      "to_looks": {
+        "visual": 77,
+        "example": 75,
+        "steps": 70,
+        "text": 68,
+        "summary": 65,
+        "simple": 61
+      },
+      "logged": 413,
+      "count_agree": 0.8571428571428571,
+      "match_1s": 0.7506053268765133,
+      "match_3s": 0.864406779661017,
+      "match_5s": 0.9079903147699758
+    },
+    "live": {
+      "answers": 280,
+      "participants": 56,
+      "switches": 106,
+      "per_answer": 0.37857142857142856,
+      "per_min": 0.6118267260536214,
+      "share_any": 0.3142857142857143,
+      "share_max": 0.06428571428571428,
+      "first_s_median": 7.0,
+      "first_s_q25": 3.5,
+      "first_within_1s": 0.0,
+      "by_type": {
+        "calculation": 0.321,
+        "cause-effect": 0.429,
+        "comparison": 0.411,
+        "concept": 0.393,
+        "plan": 0.339
+      },
+      "to_looks": {
+        "steps": 36,
+        "visual": 25,
+        "summary": 23,
+        "text": 16,
+        "simple": 5,
+        "example": 1
+      },
+      "prefetch_hit": 0.6037735849056604,
+      "holds_per_answer": 0.22142857142857142,
+      "explored": 12
+    },
+    "live_nowait": {
+      "answers": 280,
+      "participants": 56,
+      "switches": 112,
+      "per_answer": 0.4,
+      "per_min": 0.6464584275283547,
+      "share_any": 0.32142857142857145,
+      "share_max": 0.07857142857142857,
+      "first_s_median": 4.25,
+      "first_s_q25": 0.5,
+      "first_within_1s": 0.3111111111111111,
+      "by_type": {
+        "calculation": 0.357,
+        "cause-effect": 0.446,
+        "comparison": 0.429,
+        "concept": 0.411,
+        "plan": 0.357
+      },
+      "to_looks": {
+        "steps": 38,
+        "visual": 26,
+        "summary": 25,
+        "text": 14,
+        "simple": 7,
+        "example": 2
+      },
+      "prefetch_hit": 0.6696428571428571,
+      "holds_per_answer": 0.2892857142857143,
+      "explored": 14
+    },
+    "timing_ms": {
+      "window_ms": {
+        "median": 0.000500003807246685,
+        "p95": 0.2793499734252691
+      },
+      "decide_ms": {
+        "median": 0.23710000095888972,
+        "p95": 0.42710999259725196
+      },
+      "score_ms": {
+        "median": 3.67600005120039,
+        "p95": 5.813700030557811
+      }
+    }
+  },
+  "generation": {
+    "questions": 30,
+    "main": {
+      "calls": 60,
+      "ok": 60,
+      "ok_rate": 1.0,
+      "repaired": 1,
+      "seconds_median": 5.75,
+      "seconds_p90": 7.963,
+      "cost_usd": 0.06361,
+      "cost_per_look": 0.0010601666666666667,
+      "providers": {
+        "openai": 60
+      },
+      "models": {
+        "gpt-5-mini": 60
+      }
+    },
+    "first": {
+      "calls": 30,
+      "ok": 30,
+      "ok_rate": 1.0,
+      "repaired": 0,
+      "seconds_median": 5.869999999999999,
+      "seconds_p90": 7.579,
+      "cost_usd": 0.028538,
+      "cost_per_look": 0.0009512666666666667,
+      "providers": {
+        "openai": 30
+      },
+      "models": {
+        "gpt-5-mini": 30
+      }
+    },
+    "switch": {
+      "calls": 30,
+      "ok": 30,
+      "ok_rate": 1.0,
+      "repaired": 1,
+      "seconds_median": 5.529999999999999,
+      "seconds_p90": 8.919,
+      "cost_usd": 0.035072000000000006,
+      "cost_per_look": 0.0011690666666666668,
+      "providers": {
+        "openai": 30
+      },
+      "models": {
+        "gpt-5-mini": 30
+      }
+    },
+    "by_look": {
+      "example": 1.0,
+      "simple": 1.0,
+      "steps": 1.0,
+      "summary": 1.0,
+      "text": 1.0,
+      "visual": 1.0
+    },
+    "fallback": {
+      "calls": 8,
+      "ok": 8,
+      "ok_rate": 1.0,
+      "repaired": 0,
+      "seconds_median": 3.8049999999999997,
+      "seconds_p90": 5.137,
+      "cost_usd": 0.001726,
+      "cost_per_look": 0.00021575,
+      "providers": {
+        "gemini": 8
+      },
+      "models": {
+        "gemini-flash-lite-latest": 8
+      }
+    },
+    "fallback_used": 1.0,
+    "prefetch_ready": 0.5545454545454546
+  },
+  "render": {
+    "looks": 68,
+    "sizes": [
+      "390x844",
+      "1280x720"
+    ],
+    "with_problems": 0,
+    "problems": {}
+  }
+}

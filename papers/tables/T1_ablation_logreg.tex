@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Ablation of feature groups for T1 (Logistic regression). Ctx: context; Emo: emotion as measured; Emo$_{\Delta}$: emotion relative to the participant's rest baseline; Beh: behaviour.}
+\label{tab:t1-ablation-logreg}
+\small
+\resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
+\begin{tabular}{ccccc|c}
+\toprule
+Ctx & Emo & Emo$_{\Delta}$ & Gaze & Beh & Top-1 (\%) \\
+\midrule
+\checkmark & $\times$ & $\times$ & $\times$ & $\times$ & \textbf{43.5 $\pm$ 1.0} \\
+\checkmark & \checkmark & $\times$ & $\times$ & $\times$ & 41.0 $\pm$ 1.2 \\
+\checkmark & $\times$ & \checkmark & $\times$ & $\times$ & 39.6 $\pm$ 0.7 \\
+\checkmark & $\times$ & $\times$ & \checkmark & $\times$ & 43.2 $\pm$ 0.9 \\
+\checkmark & $\times$ & $\times$ & $\times$ & \checkmark & 43.1 $\pm$ 1.2 \\
+\checkmark & $\times$ & \checkmark & \checkmark & $\times$ & 39.7 $\pm$ 0.7 \\
+\checkmark & $\times$ & \checkmark & $\times$ & \checkmark & 39.9 $\pm$ 0.5 \\
+\checkmark & $\times$ & \checkmark & \checkmark & \checkmark & 39.7 $\pm$ 0.7 \\
+\checkmark & \checkmark & \checkmark & \checkmark & \checkmark & 39.4 $\pm$ 1.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

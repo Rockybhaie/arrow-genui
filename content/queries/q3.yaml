@@ -1,0 +1,85 @@
+id: q3
+type: cause-effect
+subject: Computer systems
+query: Why does my computer slow down when I open too many apps?
+provenance:
+  generated_by: Claude (Anthropic), model claude-opus-5-5, from the study plan in this repository
+  generated_on: "2026-11-25"
+  reviewed_by: null
+  status: draft
+
+quiz:
+  question: "When your computer's RAM is full, where does it move data, making everything slower?"
+  options: [To the storage drive (SSD or hard disk), To the internet, To the graphics card, It deletes the data]
+  answer: To the storage drive (SSD or hard disk)
+
+looks:
+  text:
+    - {type: heading, text: Why too many apps slow your computer down}
+    - {type: paragraph, text: "Apps that are open keep their data in **RAM** (memory), the computer's very fast short-term workspace. Every app and every browser tab takes some of it, and a typical laptop has only 8 or 16 GB."}
+    - {type: paragraph, text: "When RAM is full, the computer does not stop. It moves data that has not been used for a while to the **storage drive** (SSD or hard disk). This is called **swapping** (or using virtual memory / the page file)."}
+    - {type: paragraph, text: "The problem is that the drive is **much slower than RAM**. When you switch back to an app whose data was moved out, the computer first has to bring it back from the drive. That waiting is the lag and freezing you notice."}
+    - {type: paragraph, text: "The fix is to keep RAM from filling up: close apps and tabs you are not using, restart now and then, or add more RAM."}
+
+  visual:
+    - {type: heading, text: When memory runs out}
+    - type: chart
+      kind: line
+      title: "Example: a laptop with 8 GB of RAM"
+      x_label: Apps and tabs open
+      y_label: Memory needed (GB)
+      series:
+        - name: Memory the apps need
+          points: [[1, 1.5], [2, 2.8], [3, 4.0], [4, 5.3], [5, 6.5], [6, 7.8], [7, 9.0], [8, 10.2]]
+        - name: RAM in the laptop (8 GB)
+          dashed: true
+          points: [[1, 8], [8, 8]]
+    - type: diagram
+      kind: flow
+      nodes: [Many apps open, RAM is full, Data moved to the drive, Switching apps waits for it, Computer feels slow]
+    - {type: callout, tone: note, title: Reading the chart, text: "Once the blue line passes the 8 GB line (about 6 apps here), data starts moving to the slow drive."}
+
+  steps:
+    - {type: heading, text: How the slowdown happens}
+    - type: steps
+      items:
+        - {title: Each app uses memory, text: "Every open app and browser tab keeps its data in **RAM**, the fast workspace."}
+        - {title: RAM fills up, text: "With many apps open, together they need more memory than the laptop has."}
+        - {title: Data is moved to the drive, text: "The computer moves less-used data to the **SSD or hard disk** (**swapping**)."}
+        - {title: Waiting to bring it back, text: "When you switch to that app, its data must come back from the much slower drive."}
+        - {title: You notice lag, text: "Apps freeze or respond slowly. Fix: **close unused apps and tabs**, restart, or add RAM."}
+
+  example:
+    - {type: heading, text: "Sara's 8 GB laptop during exam week"}
+    - type: example
+      title: "Adding up the memory"
+      setup: "The system itself uses about 2 GB. Sara has a browser with 20 tabs open (about 4 GB), a video call (1.5 GB), a music app (0.5 GB) and a code editor (1.5 GB)."
+      steps:
+        - "Total needed: 2 + 4 + 1.5 + 0.5 + 1.5 = **9.5 GB**."
+        - "Her laptop has **8 GB** of RAM, so 1.5 GB does not fit."
+        - "That 1.5 GB is moved to the SSD. Switching back to the code editor now takes a few seconds."
+        - "She closes 15 tabs she is not using: about **3 GB** freed, so the total is 6.5 GB."
+      result: "Everything fits in RAM again (6.5 GB < 8 GB), and switching between apps is instant."
+
+  summary:
+    - {type: heading, text: Slowdown cheat sheet}
+    - type: table
+      columns: [Term, Meaning]
+      rows:
+        - [RAM, "Fast short-term memory where open apps keep their data (often 8-16 GB)"]
+        - [Storage drive, "SSD or hard disk: big and permanent, but much slower than RAM"]
+        - [Swapping, "Moving data from full RAM to the drive (virtual memory / page file)"]
+        - [The slowdown, Waiting for swapped data to come back from the drive]
+        - [The fix, "Close unused apps and tabs, restart, or add more RAM"]
+    - {type: callout, tone: tip, title: In one sentence, text: "Too many apps → RAM full → data pushed to the slow drive → waiting → lag."}
+
+  simple:
+    - {type: heading, text: "Like a small desk"}
+    - {type: callout, tone: analogy, title: The desk and the cupboard, text: "You are working at a small desk. Each project you open takes up space. When the desk is full, you put some papers in a cupboard across the room, and every time you need them you have to walk over and get them."}
+    - type: cards
+      items:
+        - {title: The desk, text: "= RAM: small but fast"}
+        - {title: Each project, text: "= an open app or tab"}
+        - {title: The cupboard, text: "= the storage drive: big but slow"}
+        - {title: Walking to the cupboard, text: "= the lag you notice"}
+    - {type: paragraph, text: "Close what you are not using and your desk has room again."}
