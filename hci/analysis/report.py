@@ -9,7 +9,14 @@ from . import features as F
 from . import models as M
 
 LABELS = {m.name: m.label for m in M.ALL}
+# short names so every table fits one IEEE column (paper 3, "Models", explains them once)
+SHORT = {"random": "Random", "popular": "Popular", "popular_type": "Popular/type", "logreg": "LogReg",
+         "forest": "RF", "boosting": "GB", "mlp": "MLP"}
 GROUP_ORDER = ["C", "E", "D", "G", "B"]
+
+
+def _name(model):
+    return SHORT.get(model, LABELS.get(model, model))
 
 
 def _pct(m, s=None):
@@ -29,7 +36,8 @@ def _tabular(cols, header, rows, caption, label, wide=False):
     env = "table*" if wide else "table"
     body = "\n".join(" & ".join(r) + r" \\" for r in rows)
     width = r"\textwidth" if wide else r"\columnwidth"        # never wider than the column (IEEE two-column)
-    return (f"\\begin{{{env}}}[t]\n\\centering\n\\caption{{{caption}}}\n\\label{{{label}}}\n\\small\n"
+    return (f"\\begin{{{env}}}[t]\n\\centering\n\\caption{{{caption}}}\n\\label{{{label}}}\n\\footnotesize\n"
+            f"\\setlength{{\\tabcolsep}}{{3.5pt}}\n"
             f"\\resizebox{{\\ifdim\\width>{width}{width}\\else\\width\\fi}}{{!}}{{%\n"
             f"\\begin{{tabular}}{{{cols}}}\n\\toprule\n{header} \\\\\n\\midrule\n{body}\n\\bottomrule\n"
             f"\\end{{tabular}}}}\n\\end{{{env}}}\n")
@@ -51,16 +59,18 @@ def main_table(main, summary, task):
         extra = []
         if t["kind"] == "choice":
             p = r.get("p_vs_popular")
-            extra = ["--" if r["model"] == "popular" or p != p else f"{100 * r['vs_popular']:+.1f} ({p:.2f})"]
-        rows.append([LABELS.get(r["model"], r["model"]), *[c[i] for c in cols], ci, *extra])
+            extra = ["--" if r["model"] == "popular" or p != p else f"{100 * r['vs_popular']:+.1f} ({p:.2f})".replace("-", "$-$")]
+        rows.append([_name(r["model"]), *[c[i] for c in cols], ci, *extra])
     header = "Model & " + " & ".join(h for _, h, _ in mets) + " & 95\\% CI" + \
-             (" & vs.\\ popular (p)" if t["kind"] == "choice" else "")
+             (" & $\\Delta$ pop. (p)" if t["kind"] == "choice" else "")
     chance = d["chance_mean"].iloc[0] if "chance_mean" in d else None
     cap = (f"{t['title']}: {t['units']} {'choice sets' if t['kind'] == 'choice' else 'switches'} from "
            f"{t['participants']} participants. Mean $\\pm$ std over {len(summary['seeds'])} seeds of "
            f"participant-grouped 5-fold cross-validation (nested 3-fold tuning); CI by participant bootstrap.")
-    if chance:
+    if chance is not None and chance == chance:      # NaN for binary tasks: chance AUC is 0.5 by definition
         cap += f" Chance = {100 * chance:.1f}\\%."
+    if t["kind"] == "choice":
+        cap += " $\\Delta$ pop.: points vs.\\ the most popular look (one-sided p)."
     return _tabular("l" + "c" * (len(mets) + 1 + (t["kind"] == "choice")), header, rows, cap, f"tab:{task.lower()}-main")
 
 
@@ -77,7 +87,7 @@ def ablation_table(abl, summary, task, model):
         rows.append(["\\checkmark" if g in gs else "$\\times$" for g in GROUP_ORDER] + [c])
     header = " & ".join(["Ctx", "Emo", "Emo$_{\\Delta}$", "Gaze", "Beh"]) + \
              (" & Top-1 (\\%)" if m == "top1" else " & AUC")
-    cap = (f"Ablation of feature groups for {task} ({LABELS[model]}). Ctx: context; Emo: emotion as measured; "
+    cap = (f"Ablation of feature groups for {task} ({LABELS[model].lower().replace('(mlp)', '(MLP)')}). Ctx: context; Emo: emotion as measured; "
            f"Emo$_{{\\Delta}}$: emotion relative to the participant's rest baseline; Beh: behaviour.")
     return _tabular("ccccc|c", header, rows, cap, f"tab:{task.lower()}-ablation-{model}")
 
@@ -93,7 +103,7 @@ def fusion_table(fusion, summary):
             cells = [fmt(r[f"{m}_mean"], r[f"{m}_std"]) for _, r in g.iterrows()]
             cells = _bold_best(cells, g[f"{m}_mean"].tolist())
             for (_, r), c in zip(g.iterrows(), cells):
-                rows.append([task, LABELS[model], r["fusion"], c + (" (\\%)" if m == "top1" else " (AUC)")])
+                rows.append([task, _name(model), r["fusion"], c + (" (\\%)" if m == "top1" else " (AUC)")])
     return _tabular("lllc", "Task & Model & Fusion & Score", rows,
                     "Early fusion (one model on all signals) vs late fusion (one model per signal, scores averaged "
                     "or weighted by each signal's inner-CV quality). Signals: context, baseline-corrected emotion, "
@@ -109,9 +119,9 @@ def by_type_table(bt, n_seeds):
         for q in piv.index:
             a, b = piv.loc[q, best], piv.loc[q, "popular"]
             cells = _bold_best([f"{100 * a:.1f}", f"{100 * b:.1f}"], [a, b])
-            rows.append([task, q, str(int(round(n[q]))), LABELS.get(best, best), *cells])
-    return _tabular("llclcc", "Task & Query type & n & Best model & Model & Popular", rows,
-                    r"Accuracy (\%) per query type, best learned model vs.\ most popular look (seeds pooled).",
+            rows.append([task, q, str(int(round(n[q]))), _name(best), *cells])
+    return _tabular("llclcc", "Task & Question type & n & Best model & Model & Popular", rows,
+                    r"Accuracy (\%) per question type, best learned model vs.\ most popular look (seeds pooled).",
                     "tab:by-type")
 
 

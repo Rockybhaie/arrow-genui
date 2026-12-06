@@ -15,9 +15,8 @@ This repository holds the whole project:
 | **Live Arrow** | Ask *any* question; an LLM (OpenAI, Gemini fallback) writes one look at a time; the webcam decides when to change | `python run.py arrow` |
 | **System evaluation** | Replays all 280 recorded answers through the live decision code; real generation, fallback and rendering tests on 30 new questions | `python run.py system-eval` |
 | **User study (ready, not yet run)** | Adaptive vs. static Arrow, within subject, on 4 new questions | `python run.py session --livetest` |
-| **Papers** | 3 IEEE-format papers: dataset, protocols & policies, results | [papers/](papers/README.md) |
 
-![Arrow](papers/figures/ui/keep_prompt.png)
+![Arrow](docs/keep_prompt.png)
 
 ---
 
@@ -88,7 +87,7 @@ On T1 (*which look will help, decided before the student has read it*) no model 
 popular look, and adding emotion features does not help. On T3 (*which look did help, inferred from how the student
 behaved on each look*) learned models beat the most popular look by about 16 points, significantly. Keep vs. go back
 (T2) is barely predictable (AUC ≈ 0.6). The webcam emotion model reads calm faces as negative; measuring against each
-student's own calm face cuts false triggers from 42 % to 5 %. Full numbers: [results/](results/) and paper 3.
+student's own calm face cuts false triggers from 42 % to 5 %. Full numbers: [results/](results/).
 
 ## Layout
 
@@ -103,7 +102,6 @@ hci/analysis/       features, models, comparison, trigger tuning, LLM judge, sys
 hci/agent/          live runtime + API, policies, look scorer, LLM writer (llm.py), Arrow service (arrow.py)
 web/arrow/          Live Arrow page · web/app/ chat layout · web/genui/ block renderer · web/shell/ study screens
 web/core/           fonts (Inter, Instrument Serif; OFL), icons, brand, neural-network background
-papers/             3 papers (LaTeX), refs.bib, figures (made by scripts), tables (copied from results/)
 tools/              ui_check.py (overflow + screenshots), paper_shots.py
 tests/              pytest suite
 models/             emotion model (ONNX), MediaPipe face model, trained look scorer
@@ -119,10 +117,6 @@ python run.py tune-trigger
 python run.py judge                         # optional, needs a key
 python run.py system-eval                   # optional, needs a key (--no-llm: replay only)
 python run.py train-live
-python papers/figures/make_figures.py       # every chart as vector PDF
-python papers/figures/paper_numbers.py      # numbers.tex + tables for the papers
-python tools/paper_shots.py                 # UI screenshots for the papers
-python papers/check_papers.py               # citations, references, figures, macros
 ```
 
 ## Credits

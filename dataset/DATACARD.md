@@ -18,7 +18,7 @@ participants consented to public release only in group-level form. The per-perso
 agree to: research and teaching use only; no attempt to identify any participant; no redistribution (refer others to
 this card); cite the dataset paper. Place the files in `dataset/` to run every script in this repository.
 
-Public in the repository: this card, the code that built the dataset, and aggregate results (`results/`, `papers/`).
+Public in the repository: this card, the code that built the dataset, and aggregate results (`results/`).
 
 ## Counts
 | | |

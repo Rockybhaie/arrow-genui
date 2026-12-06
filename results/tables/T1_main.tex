@@ -1,20 +1,21 @@
 \begin{table}[t]
 \centering
-\caption{Look recommendation (decision time): 273 choice sets from 55 participants. Mean $\pm$ std over 5 seeds of participant-grouped 5-fold cross-validation (nested 3-fold tuning); CI by participant bootstrap. Chance = 30.2\%.}
+\caption{Look recommendation (decision time): 273 choice sets from 55 participants. Mean $\pm$ std over 5 seeds of participant-grouped 5-fold cross-validation (nested 3-fold tuning); CI by participant bootstrap. Chance = 30.2\%. $\Delta$ pop.: points vs.\ the most popular look (one-sided p).}
 \label{tab:t1-main}
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\ifdim\width>\columnwidth\columnwidth\else\width\fi}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-Model & Top-1 acc. (\%) & MRR & 95\% CI & vs.\ popular (p) \\
+Model & Top-1 acc. (\%) & MRR & 95\% CI & $\Delta$ pop. (p) \\
 \midrule
-Random & 30.2 $\pm$ 3.5 & 0.575 $\pm$ 0.021 & [27.4, 32.9] & -12.5 (1.00) \\
-Most popular look & \textbf{42.6 $\pm$ 2.0} & 0.653 $\pm$ 0.012 & [36.1, 48.9] & -- \\
-Most popular look per query type & 42.5 $\pm$ 1.3 & \textbf{0.656 $\pm$ 0.006} & [36.5, 48.2] & -0.1 (0.54) \\
-Logistic regression & 39.4 $\pm$ 1.4 & 0.638 $\pm$ 0.008 & [33.5, 45.4] & -3.2 (0.89) \\
-Random forest & 40.7 $\pm$ 0.7 & 0.644 $\pm$ 0.005 & [34.2, 46.9] & -2.0 (0.93) \\
-Gradient boosting & 37.8 $\pm$ 2.9 & 0.627 $\pm$ 0.015 & [32.2, 43.0] & -4.8 (0.97) \\
-Neural network (MLP) & \textbf{42.6 $\pm$ 1.4} & 0.651 $\pm$ 0.004 & [37.8, 47.0] & -0.0 (0.49) \\
+Random & 30.2 $\pm$ 3.5 & 0.575 $\pm$ 0.021 & [27.4, 32.9] & $-$12.5 (1.00) \\
+Popular & \textbf{42.6 $\pm$ 2.0} & 0.653 $\pm$ 0.012 & [36.1, 48.9] & -- \\
+Popular/type & 42.5 $\pm$ 1.3 & \textbf{0.656 $\pm$ 0.006} & [36.5, 48.2] & $-$0.1 (0.54) \\
+LogReg & 39.4 $\pm$ 1.4 & 0.638 $\pm$ 0.008 & [33.5, 45.4] & $-$3.2 (0.89) \\
+RF & 40.7 $\pm$ 0.7 & 0.644 $\pm$ 0.005 & [34.2, 46.9] & $-$2.0 (0.93) \\
+GB & 37.8 $\pm$ 2.9 & 0.627 $\pm$ 0.015 & [32.2, 43.0] & $-$4.8 (0.97) \\
+MLP & \textbf{42.6 $\pm$ 1.4} & 0.651 $\pm$ 0.004 & [37.8, 47.0] & $-$0.0 (0.49) \\
 \bottomrule
 \end{tabular}}
 \end{table}
